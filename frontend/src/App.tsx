@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Layout } from './components/ui';
 import { AuthProvider } from './contexts/AuthContext';
 import RequireAuth from './components/auth/RequireAuth';
@@ -23,6 +23,7 @@ import ReportsPage from './pages/ReportsPage';
 import PortalManagerPage from './pages/PortalManagerPage';
 import AdminUsersPage from './pages/admin/users/AdminUsersPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 
 function ProtectedWorkspaceLayout() {
   return (
@@ -49,6 +50,8 @@ function App() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/request-audit" element={<RequestAuditPage />} />
             <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
             <Route path="/login" element={<LoginPage />} />
 
             {/* Client deliverable review (magic link — dedicated client portal chrome) */}

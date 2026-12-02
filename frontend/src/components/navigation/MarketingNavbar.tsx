@@ -5,6 +5,7 @@ import { Menu, X, ArrowRight, LogIn } from 'lucide-react';
 const PUBLIC_LINKS = [
   { label: 'Overview', path: '/' },
   { label: 'Corporate Services', path: '/services' },
+  { label: 'Privacy', path: '/privacy' },
 ];
 
 const MarketingNavbar: React.FC = () => {
