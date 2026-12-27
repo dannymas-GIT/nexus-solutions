@@ -23,9 +23,9 @@ const MarketingNavbar: React.FC = () => {
             className="flex items-center gap-3 min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md"
           >
             <img
-              src="/favicon.svg"
+              src="/images/nexus-mark.png"
               alt="Nexus Solutions"
-              className="h-10 w-10 shrink-0"
+              className="h-10 w-10 shrink-0 rounded-md"
             />
             <div className="flex flex-col leading-tight">
               <span className="text-xl font-bold tracking-wide text-white">
