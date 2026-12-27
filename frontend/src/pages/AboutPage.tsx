@@ -17,9 +17,9 @@ const AboutPage: React.FC = () => {
           means a test copy before launch. Then we keep the product running.
         </p>
         <p>
-          AquaSafe is the OmniTech Solutions water-compliance product. Water compliance means
-          following water-quality rules. It is for districts and utilities. The other fleet
-          applications are current work as well.
+          AquaSafe is the OmniTech Solutions water-quality product. It shows water-quality
+          records, sample results, and alerts. It is for districts and utilities. The other
+          fleet applications are current work as well.
         </p>
       </div>
       <div className="mt-12">
