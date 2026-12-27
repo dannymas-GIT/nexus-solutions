@@ -17,24 +17,24 @@ const MarketingNavbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 w-full bg-slate-950/95 backdrop-blur border-b border-white/10 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[5rem] py-3 gap-4">
+        <div className="flex items-center justify-between min-h-[5.75rem] py-3.5 gap-3 sm:gap-4">
           <Link
             to="/"
-            className="flex items-center gap-3 min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md"
+            className="flex items-center gap-3 min-h-[44px] min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md"
           >
             <img
               src="/images/nexus-mark.png"
               alt="Nexus Solutions"
-              className="h-10 w-10 shrink-0 rounded-md"
+              className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-md"
             />
-            <div className="flex flex-col leading-tight">
-              <span className="text-xl font-bold tracking-wide text-white">
+            <div className="flex flex-col leading-tight min-w-0">
+              <span className="text-2xl font-bold tracking-wide text-white">
                 nex<span className="text-blue-300">us</span>
-                <span className="font-normal text-blue-200/80 ml-1.5 text-base hidden sm:inline">
+                <span className="font-normal text-blue-200/80 ml-1.5 text-lg hidden sm:inline">
                   Solutions
                 </span>
               </span>
-              <span className="text-sm text-blue-200/80 hidden md:block">
+              <span className="text-lg text-blue-200/80 hidden md:block">
                 From idea to production.
               </span>
             </div>
@@ -42,7 +42,7 @@ const MarketingNavbar: React.FC = () => {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-2"
+            className="hidden lg:flex items-center gap-1 xl:gap-2"
           >
             {PUBLIC_LINKS.map((item) => {
               const active = location.pathname === item.path;
@@ -50,7 +50,7 @@ const MarketingNavbar: React.FC = () => {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-base font-medium transition-colors ${
+                  className={`px-3 xl:px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-lg font-medium transition-colors ${
                     active
                       ? 'bg-white/15 text-white'
                       : 'text-blue-100 hover:bg-white/10 hover:text-white'
@@ -62,16 +62,16 @@ const MarketingNavbar: React.FC = () => {
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <Link
               to="/login"
-              className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border text-base font-medium transition-colors ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border text-lg font-medium transition-colors ${
                 location.pathname === '/login'
                   ? 'border-blue-400 bg-white/15 text-white'
                   : 'border-white/25 bg-white/5 hover:bg-white/15 text-blue-100 hover:text-white'
               }`}
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-5 h-5" />
               Sign In
             </Link>
           </div>
@@ -83,7 +83,7 @@ const MarketingNavbar: React.FC = () => {
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
           >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
         </div>
       </div>
@@ -97,7 +97,7 @@ const MarketingNavbar: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-4 py-3 min-h-[44px] rounded-lg text-base font-medium ${
+                className={`flex items-center px-4 py-3 min-h-[44px] rounded-lg text-lg font-medium ${
                   active
                     ? 'bg-white/15 text-white'
                     : 'text-blue-100 hover:bg-white/10 hover:text-white'
@@ -110,9 +110,9 @@ const MarketingNavbar: React.FC = () => {
           <Link
             to="/login"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-center gap-2 w-full px-4 py-3 min-h-[44px] rounded-lg border border-white/25 bg-white/5 hover:bg-white/15 text-white text-base font-medium"
+            className="flex items-center justify-center gap-2 w-full px-4 py-3 min-h-[44px] rounded-lg border border-white/25 bg-white/5 hover:bg-white/15 text-white text-lg font-medium"
           >
-            <LogIn className="w-4 h-4" />
+            <LogIn className="w-5 h-5" />
             Sign In
           </Link>
         </div>
