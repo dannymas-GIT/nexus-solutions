@@ -30,9 +30,9 @@ const FleetHeroCard: React.FC<FleetHeroCardProps> = ({ app, featured = false }) 
             aria-label={app.screenshotAlt}
           >
             <div>
-              <p className="text-lg font-semibold text-white">Screenshot not available</p>
+              <p className="text-lg font-semibold text-white">No picture yet</p>
               <p className="mt-2 text-base text-blue-100/85">
-                {app.screenshotGap || 'A public screenshot for this application is not in the repo.'}
+                A picture of this app is not available yet.
               </p>
             </div>
           </div>
@@ -53,7 +53,7 @@ const FleetHeroCard: React.FC<FleetHeroCardProps> = ({ app, featured = false }) 
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         ) : (
-          <p className="mt-5 text-base text-blue-200/80">Public live URL is not listed for this app.</p>
+          <p className="mt-5 text-base text-blue-200/80">No public website is listed for this app.</p>
         )}
       </div>
     </article>

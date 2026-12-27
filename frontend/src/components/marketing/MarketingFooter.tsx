@@ -6,8 +6,7 @@ const MarketingFooter: React.FC = () => {
     <footer className="border-t border-white/10 bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
         <p className="text-base text-blue-100/85">
-          Nexus Solutions presents current work, open partnership conversations, and the Barnraiser
-          charitable arm.
+          Nexus Solutions shows current work, open partnership talks, and Barnraiser.
         </p>
         <nav aria-label="Footer" className="flex flex-wrap gap-3">
           <Link

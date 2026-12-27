@@ -9,15 +9,17 @@ const AboutPage: React.FC = () => {
       <div className="mt-8 max-w-3xl space-y-5 text-lg leading-relaxed text-blue-100/90">
         <p>
           <strong className="text-white">Danny Mas</strong> is Founder and CTO of OmniTech
-          Solutions, the company behind AquaSafe.
+          Solutions. CTO means chief technology officer. OmniTech Solutions is the company behind
+          AquaSafe.
         </p>
         <p>
-          Nexus Solutions is the presentation house for that production work: take an idea through
-          research, build, staging, and a live application, then keep the product running.
+          Nexus Solutions takes an idea through research, build, staging, and a live app. Staging
+          means a test copy before launch. Then we keep the product running.
         </p>
         <p>
-          AquaSafe is OmniTech’s water-compliance product for districts and utilities. Other fleet
-          applications sit alongside it as current work, not as a consulting catalog.
+          AquaSafe is the OmniTech Solutions water-compliance product. Water compliance means
+          following water-quality rules. It is for districts and utilities. The other fleet
+          applications are current work as well.
         </p>
       </div>
       <div className="mt-12">

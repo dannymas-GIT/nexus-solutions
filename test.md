@@ -63,7 +63,7 @@ Add tests for new features here.
 1. Wait for page load
 **Expected:**
 - Page loads within 5 seconds
-- See "Open — not existing partnerships"
+- See "Open talks. No partnership is in place yet."
 - See "Author2Publish (A2P)"
 - See "Ghostwriter"
 - See "1000Doors"

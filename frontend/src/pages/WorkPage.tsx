@@ -8,8 +8,8 @@ const WorkPage: React.FC = () => {
     <MarketingPage title="Work — Nexus Solutions">
       <h1 className="text-4xl font-bold text-white md:text-5xl">Work</h1>
       <p className="mt-4 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-        Current fleet applications. Screenshots come from public portfolio assets. If an image is
-        missing, the card shows a placeholder instead of a made-up screen.
+        These are the apps we have built. Each card says what the app does. If the app has a public
+        website, the card links to it.
       </p>
       <div className="mt-10 grid grid-cols-1 gap-6">
         {FLEET_APPS.map((app) => (
