@@ -3,11 +3,12 @@ import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { darcula } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import ImageGallery from './ImageGallery';
 import PDFViewer from './PDFViewer';
 import PPTXViewer from './PPTXViewer';
 import DOCXViewer from './DOCXViewer';
+import { authHeaders } from '@/services/authApi';
 
 // Define types for the document types and content
 type DocType = 'markdown' | 'html' | 'pdf' | 'image' | 'image-gallery' | 'pptx' | 'docx';
@@ -45,6 +46,15 @@ const mockImageGallery = [
   }
 ];
 
+// Mock PDF file paths
+// const mockPdfFiles: Record<string, string> = { ... };
+
+// Mock PPTX file paths
+// const mockPptxFiles: Record<string, string> = { ... };
+
+// Mock DOCX file paths
+// const mockDocxFiles: Record<string, string> = { ... };
+
 const DocViewer: React.FC<DocViewerProps> = ({ filePath, fileType }) => {
   const [content, setContent] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -67,7 +77,7 @@ const DocViewer: React.FC<DocViewerProps> = ({ filePath, fileType }) => {
         // Only fetch content for markdown/html for now
         // Other types might just need the validated path
         if (fileType === 'markdown' || fileType === 'html') { 
-          const response = await fetch(apiUrl);
+          const response = await fetch(apiUrl, { headers: authHeaders() });
           
           if (!response.ok) {
             const errorData = await response.json().catch(() => ({ detail: response.statusText }));
@@ -140,7 +150,7 @@ const DocViewer: React.FC<DocViewerProps> = ({ filePath, fileType }) => {
                   const match = /language-(\w+)/.exec(className || '');
                   return !inline && match ? (
                     <SyntaxHighlighter
-                      style={darcula}
+                      style={vscDarkPlus}
                       language={match[1]}
                       PreTag="div"
                       {...props}

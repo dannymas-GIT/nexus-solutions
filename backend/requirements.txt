@@ -1,18 +1,21 @@
-uvicorn[standard]
-fastapi
-pydantic
-python-multipart
-weasyprint
-pydantic-settings
-requests
-cryptography
-PyJWT
-python-docx
-python-dotenv
-reportlab
-python-pptx
-sqlalchemy>=2.0
-psycopg2-binary
-alembic
-passlib[bcrypt]
-python-jose[cryptography] 
+# Nexus backend — core
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-multipart>=0.0.6
+
+# Client portal & leads persistence
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.1.0
+PyJWT>=2.8.0
+boto3>=1.34.0
+
+# Document generation (DOCX, PPTX, PDF)
+python-docx>=1.1.0
+python-pptx>=1.0.0
+reportlab>=4.0.0
+
+# Upstream proxies & HTTP clients
+requests>=2.31.0
