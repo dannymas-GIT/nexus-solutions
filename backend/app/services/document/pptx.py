@@ -1,20 +1,22 @@
-import os
+import asyncio
 import json
 import logging
-import mimetypes
-from pathlib import Path
-from typing import Dict, Any, List, Optional
 from datetime import datetime
+from pathlib import Path
+from typing import Any
 
 from pptx import Presentation
-from pptx.util import Inches, Pt
-from pptx.enum.text import PP_ALIGN
-from pptx.dml.color import RGBColor
 
 from ...core.config import settings
 from .base import DocumentService
 
 logger = logging.getLogger(__name__)
+
+
+def _read_json_file(path: Path) -> Any:
+    with open(path, "r") as f:
+        return json.load(f)
+
 
 class PptxDocumentService(DocumentService):
     """Service for generating PowerPoint presentations."""
@@ -52,8 +54,8 @@ class PptxDocumentService(DocumentService):
     async def generate_document(
         self, 
         template_name: str, 
-        data: Dict[str, Any], 
-        output_path: Optional[str] = None
+        data: dict[str, Any], 
+        output_path: str | None = None
     ) -> Path:
         """
         Generate a PowerPoint presentation from a template and data.
@@ -94,7 +96,7 @@ class PptxDocumentService(DocumentService):
         
         return output_file
     
-    def _process_text_frame(self, text_frame, data: Dict[str, Any]):
+    def _process_text_frame(self, text_frame, data: dict[str, Any]):
         """
         Process a text frame in a slide, replacing placeholders with data.
         
@@ -112,7 +114,7 @@ class PptxDocumentService(DocumentService):
                         text = text.replace(placeholder, str(value))
                 run.text = text
     
-    def _process_table(self, table, data: Dict[str, Any]):
+    def _process_table(self, table, data: dict[str, Any]):
         """
         Process a table in a slide, replacing placeholders with data.
         
@@ -125,7 +127,7 @@ class PptxDocumentService(DocumentService):
                 if cell.text_frame:
                     self._process_text_frame(cell.text_frame, data)
     
-    async def list_templates(self) -> List[Dict[str, Any]]:
+    async def list_templates(self) -> list[dict[str, Any]]:
         """
         List available PowerPoint templates.
         
@@ -153,7 +155,7 @@ class PptxDocumentService(DocumentService):
         
         return templates
     
-    async def get_template_info(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_info(self, template_name: str) -> dict[str, Any]:
         """
         Get information about a specific template.
         
@@ -176,10 +178,9 @@ class PptxDocumentService(DocumentService):
         # Try to get info from the info file
         if info_path.exists():
             try:
-                with open(info_path, "r") as f:
-                    file_info = json.load(f)
-                    info.update(file_info)
-            except Exception as e:
+                file_info = await asyncio.to_thread(_read_json_file, info_path)
+                info.update(file_info)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template info file: {e}")
         
         # Try to get slide count from the template
@@ -187,12 +188,12 @@ class PptxDocumentService(DocumentService):
             template_path = self._get_template_path(template_name)
             prs = Presentation(template_path)
             info["slides"] = len(prs.slides)
-        except Exception as e:
-            logger.error(f"Error counting slides in template: {e}")
+        except Exception:
+            logger.exception("Error counting slides in template")
         
         return info
     
-    async def get_template_schema(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_schema(self, template_name: str) -> dict[str, Any]:
         """
         Get the schema of data required for a specific template.
         
@@ -214,10 +215,9 @@ class PptxDocumentService(DocumentService):
         # Try to get schema from the schema file
         if schema_path.exists():
             try:
-                with open(schema_path, "r") as f:
-                    file_schema = json.load(f)
-                    schema.update(file_schema)
-            except Exception as e:
+                file_schema = await asyncio.to_thread(_read_json_file, schema_path)
+                schema.update(file_schema)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template schema file: {e}")
         else:
             # If no schema file exists, try to extract placeholders from the template
@@ -243,7 +243,7 @@ class PptxDocumentService(DocumentService):
                     schema["properties"][placeholder] = {"type": "string"}
                     schema["required"].append(placeholder)
             
-            except Exception as e:
-                logger.error(f"Error extracting placeholders from template: {e}")
+            except Exception:
+                logger.exception("Error extracting placeholders from template")
         
         return schema 

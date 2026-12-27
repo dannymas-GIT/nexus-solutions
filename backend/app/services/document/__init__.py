@@ -1,14 +1,12 @@
-from typing import Optional
-from ...core.config import settings
 from .base import DocumentService
 from .docx import DocxDocumentService
-from .pptx import PptxDocumentService
 from .pdf import PdfDocumentService
+from .pptx import PptxDocumentService
 
-_document_service: Optional[DocumentService] = None
+_document_service: DocumentService | None = None
 
 
-def get_document_service(document_type: str = None) -> DocumentService:
+def get_document_service(document_type: str | None = None) -> DocumentService:
     """
     Factory function to get the appropriate document service based on document type.
     
@@ -18,8 +16,6 @@ def get_document_service(document_type: str = None) -> DocumentService:
     Returns:
         An instance of the appropriate DocumentService
     """
-    global _document_service
-    
     # If no specific type is requested, return the cached service
     if document_type is None and _document_service is not None:
         return _document_service
@@ -31,4 +27,4 @@ def get_document_service(document_type: str = None) -> DocumentService:
     elif document_type == "pdf":
         return PdfDocumentService()
     else:
-        raise ValueError(f"Unknown document type: {document_type}") 
+        raise ValueError(f"Unknown document type: {document_type}")

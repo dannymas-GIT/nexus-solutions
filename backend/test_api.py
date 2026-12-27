@@ -1,7 +1,5 @@
-import json
+
 import requests
-import sys
-from pathlib import Path
 
 # Base URL of the API
 BASE_URL = "http://localhost:8000/api/v1/documents"
@@ -56,13 +54,13 @@ def generate_document(template_name, document_type, data, storage_path=None):
         if storage_path:
             # Document was stored in storage
             result = response.json()
-            print(f"Document generated and stored successfully!")
+            print("Document generated and stored successfully!")
             print(f"File URL: {result['file_url']}")
             print(f"Storage path: {result['storage_path']}")
             return result
         else:
             # Document is returned directly
-            print(f"Document generated successfully!")
+            print("Document generated successfully!")
             # Save the document locally
             output_path = f"{template_name}_output.{document_type}"
             with open(output_path, "wb") as f:
@@ -103,10 +101,10 @@ def main():
     template = pdf_templates[0]
     
     # Get the schema for the template
-    schema = get_template_schema(template["name"], "pdf")
+    get_template_schema(template["name"], "pdf")
     
     # Generate document with storage
-    result = generate_document(
+    generate_document(
         template_name=template["name"],
         document_type="pdf",
         data=data,
@@ -114,7 +112,7 @@ def main():
     )
     
     # Generate document without storage (direct download)
-    result = generate_document(
+    generate_document(
         template_name=template["name"],
         document_type="pdf",
         data=data

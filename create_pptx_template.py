@@ -1,12 +1,12 @@
-from pptx import Presentation
-from pptx.util import Inches, Pt
-from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN, MSO_VERTICAL_ANCHOR
-from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR_TYPE
-from pptx.oxml.xmlchemy import OxmlElement
-import os
-from pathlib import Path
 import math
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_CONNECTOR_TYPE, MSO_SHAPE
+from pptx.enum.text import MSO_VERTICAL_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
 
 def create_nexus_template():
     """Create an enhanced PPTX template for the Nexus business concept with modern design."""
@@ -155,7 +155,7 @@ def create_nexus_template():
     # Slide 2: Nexus Defined with Visual Elements
     slide = prs.slides.add_slide(prs.slide_layouts[1])  # Title and Content
     title = slide.shapes.title
-    content = slide.placeholders[1]
+    _content = slide.placeholders[1]
     
     # Add a subtle background element
     bg = slide.shapes.add_shape(

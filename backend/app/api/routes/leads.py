@@ -6,7 +6,6 @@ import logging
 import os
 import re
 import uuid
-from typing import List, Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
@@ -27,14 +26,14 @@ class LeadCreate(BaseModel):
     email: str = Field(..., min_length=5, max_length=254)
     company: str = Field(..., min_length=2, max_length=200)
     role: str = Field("", max_length=200)
-    dataSources: List[str] = Field(default_factory=list)
+    dataSources: list[str] = Field(default_factory=list)
     painPoint: str = Field("", max_length=4000)
     website: str = Field("", max_length=500)
     sourcePage: str = Field("/request-audit", max_length=128)
 
     @field_validator("name", "company", "role", "painPoint", "website", "sourcePage", mode="before")
     @classmethod
-    def strip_text(cls, v: Optional[str]) -> str:
+    def strip_text(cls, v: str | None) -> str:
         return (v or "").strip()
 
     @field_validator("email", mode="before")
@@ -46,7 +45,7 @@ class LeadCreate(BaseModel):
         return cleaned
 
 
-def _notify_lead_via_ses(lead: AuditLead, sources: List[str]) -> bool:
+def _notify_lead_via_ses(lead: AuditLead, sources: list[str]) -> bool:
     notify_to = (os.environ.get("LEADS_NOTIFY_EMAIL") or "").strip()
     src = (os.environ.get("SES_SOURCE_EMAIL") or "").strip()
     if not notify_to or not src:

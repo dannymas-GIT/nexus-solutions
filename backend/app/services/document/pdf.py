@@ -1,23 +1,26 @@
-import os
+import asyncio
 import json
 import logging
-import mimetypes
-import tempfile
-from pathlib import Path
-from typing import Dict, Any, List, Optional
 from datetime import datetime
+from pathlib import Path
+from typing import Any
 
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from ...core.config import settings
 from .base import DocumentService
 
 logger = logging.getLogger(__name__)
+
+
+def _read_json_file(path: Path) -> Any:
+    with open(path, "r") as f:
+        return json.load(f)
+
 
 class PdfDocumentService(DocumentService):
     """Service for generating PDF documents."""
@@ -55,8 +58,8 @@ class PdfDocumentService(DocumentService):
     async def generate_document(
         self, 
         template_name: str, 
-        data: Dict[str, Any], 
-        output_path: Optional[str] = None
+        data: dict[str, Any], 
+        output_path: str | None = None
     ) -> Path:
         """
         Generate a PDF document from a template configuration and data.
@@ -72,8 +75,7 @@ class PdfDocumentService(DocumentService):
         template_path = self._get_template_path(template_name)
         
         # Load template configuration
-        with open(template_path, "r") as f:
-            template_config = json.load(f)
+        template_config = await asyncio.to_thread(_read_json_file, template_path)
         
         # Create output filename if not provided
         if not output_path:
@@ -197,7 +199,7 @@ class PdfDocumentService(DocumentService):
         
         return output_file
     
-    async def list_templates(self) -> List[Dict[str, Any]]:
+    async def list_templates(self) -> list[dict[str, Any]]:
         """
         List available PDF templates.
         
@@ -225,7 +227,7 @@ class PdfDocumentService(DocumentService):
         
         return templates
     
-    async def get_template_info(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_info(self, template_name: str) -> dict[str, Any]:
         """
         Get information about a specific template.
         
@@ -248,15 +250,14 @@ class PdfDocumentService(DocumentService):
         # Try to get info from the info file
         if info_path.exists():
             try:
-                with open(info_path, "r") as f:
-                    file_info = json.load(f)
-                    info.update(file_info)
-            except Exception as e:
+                file_info = await asyncio.to_thread(_read_json_file, info_path)
+                info.update(file_info)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template info file: {e}")
         
         return info
     
-    async def get_template_schema(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_schema(self, template_name: str) -> dict[str, Any]:
         """
         Get the schema of data required for a specific template.
         
@@ -278,18 +279,16 @@ class PdfDocumentService(DocumentService):
         # Try to get schema from the schema file
         if schema_path.exists():
             try:
-                with open(schema_path, "r") as f:
-                    file_schema = json.load(f)
-                    schema.update(file_schema)
-            except Exception as e:
+                file_schema = await asyncio.to_thread(_read_json_file, schema_path)
+                schema.update(file_schema)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template schema file: {e}")
         else:
             # If no schema file exists, try to extract placeholders from the template
             try:
                 template_path = self._get_template_path(template_name)
                 
-                with open(template_path, "r") as f:
-                    template_config = json.load(f)
+                template_config = await asyncio.to_thread(_read_json_file, template_path)
                 
                 # Find all placeholders in the template content
                 placeholders = set()
@@ -321,7 +320,7 @@ class PdfDocumentService(DocumentService):
                     schema["properties"][placeholder] = {"type": "string"}
                     schema["required"].append(placeholder)
             
-            except Exception as e:
-                logger.error(f"Error extracting placeholders from template: {e}")
+            except Exception:
+                logger.exception("Error extracting placeholders from template")
         
         return schema 

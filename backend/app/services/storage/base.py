@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import BinaryIO, List, Optional, Dict, Any
 from pathlib import Path
+from typing import Any, BinaryIO
 
 
 class StorageService(ABC):
@@ -18,7 +18,6 @@ class StorageService(ABC):
         Returns:
             URL or identifier for the uploaded file
         """
-        pass
     
     @abstractmethod
     async def upload_stream(self, file_stream: BinaryIO, destination_path: str, content_type: str) -> str:
@@ -33,7 +32,6 @@ class StorageService(ABC):
         Returns:
             URL or identifier for the uploaded file
         """
-        pass
     
     @abstractmethod
     async def download_file(self, file_path: str, destination_path: Path) -> Path:
@@ -47,7 +45,6 @@ class StorageService(ABC):
         Returns:
             Local path to the downloaded file
         """
-        pass
     
     @abstractmethod
     async def get_file_url(self, file_path: str) -> str:
@@ -60,10 +57,9 @@ class StorageService(ABC):
         Returns:
             URL for the file
         """
-        pass
     
     @abstractmethod
-    async def list_files(self, folder_path: str) -> List[Dict[str, Any]]:
+    async def list_files(self, folder_path: str) -> list[dict[str, Any]]:
         """
         List files in a folder.
         
@@ -73,7 +69,6 @@ class StorageService(ABC):
         Returns:
             List of file metadata
         """
-        pass
     
     @abstractmethod
     async def delete_file(self, file_path: str) -> bool:
@@ -86,7 +81,6 @@ class StorageService(ABC):
         Returns:
             True if the file was deleted, False otherwise
         """
-        pass
     
     @abstractmethod
     async def create_folder(self, folder_path: str) -> str:
@@ -99,7 +93,6 @@ class StorageService(ABC):
         Returns:
             Path to the created folder
         """
-        pass
     
     @abstractmethod
     async def folder_exists(self, folder_path: str) -> bool:
@@ -112,4 +105,3 @@ class StorageService(ABC):
         Returns:
             True if the folder exists, False otherwise
         """
-        pass 
