@@ -1,198 +1,114 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { WorkspaceProvider } from './context/WorkspaceContext';
-import { AuthProvider } from './context/AuthContext';
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Layout } from './components/ui';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { AuthProvider } from './contexts/AuthContext';
+import RequireAuth from './components/auth/RequireAuth';
+import PublicAnalyticsTracker from './components/PublicAnalyticsTracker';
+import SaasErrorPage, { SaasErrorBoundary } from './components/SaasErrorPage';
 import DocViewerPage from './pages/DocViewerPage';
 import SplashPage from './pages/SplashPage';
-import WorkspaceChoicePage from './pages/WorkspaceChoicePage';
 import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
 import Dashboard from './pages/Dashboard';
-import LaunchDashboard from './pages/launch/LaunchDashboard';
-import LaunchIntakePage from './pages/launch/LaunchIntakePage';
-import LaunchLandingPage from './pages/launch/LaunchLandingPage';
-import IntelligenceDashboard from './pages/intelligence/IntelligenceDashboard';
-import IntelligenceLandingPage from './pages/intelligence/IntelligenceLandingPage';
 import BusinessPlanWizard from './pages/BusinessPlanWizard';
 import SettingsPage from './pages/SettingsPage';
-import TeamPage from './pages/team/TeamPage';
 import TutorialsPage from './pages/tutorials/TutorialsPage';
+import TourPage from './pages/TourPage';
 import IntegrationsPage from './pages/integrations/IntegrationsPage';
 import SetKpisPage from './pages/analysis-engine/SetKpisPage';
-import LaunchOnboardingPage from './pages/launch/LaunchOnboardingPage';
-import IntelligenceOnboardingPage from './pages/intelligence/IntelligenceOnboardingPage';
+import PortalPage from './pages/PortalPage';
+import ServicesPage from './pages/ServicesPage';
+import PackagesPage from './pages/PackagesPage';
+import IdeaStudioPage from './pages/IdeaStudioPage';
+import RequestAuditPage from './pages/RequestAuditPage';
+import ReportsPage from './pages/ReportsPage';
+import PortalManagerPage from './pages/PortalManagerPage';
+import AdminUsersPage from './pages/admin/users/AdminUsersPage';
+import ProfilePage from './pages/profile/ProfilePage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import WorkPage from './pages/WorkPage';
+import AboutPage from './pages/AboutPage';
+import PartnershipsPage from './pages/PartnershipsPage';
+import BarnraiserPage from './pages/BarnraiserPage';
+
+function ProtectedWorkspaceLayout() {
+  return (
+    <RequireAuth>
+      <Layout>
+        <Outlet />
+      </Layout>
+    </RequireAuth>
+  );
+}
 
 /**
- * App component - Dual-offering routing (Nexus Launch / Nexus Intelligence)
+ * Main application component with routing configuration.
  */
 function App() {
   return (
-    <AuthProvider>
-      <WorkspaceProvider>
-        <Router>
+    <SaasErrorBoundary>
+      <Router>
+        <AuthProvider>
+          <PublicAnalyticsTracker />
           <Routes>
+            {/* Public marketing & authentication routes (no workspace sidebar/navbar) */}
             <Route path="/" element={<SplashPage />} />
-            <Route path="/launch-landing" element={<LaunchLandingPage />} />
-            <Route path="/intelligence-landing" element={<IntelligenceLandingPage />} />
+            <Route path="/work" element={<WorkPage />} />
+            <Route path="/partnerships" element={<PartnershipsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/barnraiser" element={<BarnraiserPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/request-audit" element={<RequestAuditPage />} />
+            <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/choose-workspace" element={
-              <ProtectedRoute>
-                <WorkspaceChoicePage />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/launch" element={
-              <ProtectedRoute>
-                <LaunchOnboardingPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/intelligence" element={
-              <ProtectedRoute>
-                <IntelligenceOnboardingPage />
-              </ProtectedRoute>
-            } />
 
-            {/* Nexus Launch workspace - protected */}
-            <Route path="/launch" element={
-              <ProtectedRoute>
-                <Layout>
-                  <LaunchDashboard />
-                </Layout>
-              </ProtectedRoute>
-            } />
-          <Route path="/launch/intake" element={
-            <ProtectedRoute>
-              <Layout>
-                <LaunchIntakePage />
-              </Layout>
-            </ProtectedRoute>
-          } />
+            {/* Client deliverable review (magic link — dedicated client portal chrome) */}
+            <Route path="/portal/:token" element={<PortalPage />} />
 
-            {/* Nexus Intelligence workspace - protected */}
-            <Route path="/intelligence" element={
-              <ProtectedRoute>
-                <Layout>
-                  <IntelligenceDashboard />
-                </Layout>
-              </ProtectedRoute>
-            } />
+            {/* Authenticated Nexus workspace routes (gated behind RequireAuth) */}
+            <Route element={<ProtectedWorkspaceLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/integrations" element={<IntegrationsPage />} />
+              <Route path="/analysis-engine/set-kpis" element={<SetKpisPage />} />
+              <Route path="/kpis" element={<SetKpisPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/portal-manager" element={<PortalManagerPage />} />
 
-            {/* Legacy dashboard - protected */}
-            <Route path="/dashboard" element={
-              <ProtectedRoute>
-                <Layout>
-                  <Dashboard />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Documents */}
+              <Route path="/docs" element={<DocViewerPage />} />
+              <Route path="/docs/:category" element={<DocViewerPage />} />
+              <Route path="/docs/:category/:id" element={<DocViewerPage />} />
+              <Route path="/documents" element={<DocViewerPage />} />
 
-            {/* Document routes - shared, protected */}
-            <Route path="/docs" element={
-              <ProtectedRoute>
-                <Layout>
-                  <DocViewerPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/docs/:category" element={
-              <ProtectedRoute>
-                <Layout>
-                  <DocViewerPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/docs/:category/:id" element={
-              <ProtectedRoute>
-                <Layout>
-                  <DocViewerPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Strategic Plan routes */}
+              <Route path="/create-business-plan" element={<BusinessPlanWizard />} />
+              <Route path="/my-plans" element={<ReportsPage />} />
+              <Route path="/plan-templates" element={<BusinessPlanWizard />} />
 
-            {/* Business Plan - used by Launch, protected */}
-            <Route path="/create-business-plan" element={
-              <ProtectedRoute>
-                <Layout>
-                  <BusinessPlanWizard />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/my-plans" element={
-              <ProtectedRoute>
-                <Layout>
-                  <BusinessPlanWizard />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/plan-templates" element={
-              <ProtectedRoute>
-                <Layout>
-                  <BusinessPlanWizard />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Idea Studio routes */}
+              <Route path="/idea-studio" element={<IdeaStudioPage />} />
+              <Route path="/idea-studio/:tab" element={<IdeaStudioPage />} />
 
-            {/* Shared: Team, Tutorials, Integrations - protected */}
-            <Route path="/team" element={
-              <ProtectedRoute>
-                <Layout>
-                  <TeamPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/tutorials" element={
-              <ProtectedRoute>
-                <Layout>
-                  <TutorialsPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/integrations" element={
-              <ProtectedRoute>
-                <Layout>
-                  <IntegrationsPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Administration: Users & Access (canonical /admin/users + /team alias) */}
+              <Route path="/admin/users" element={<AdminUsersPage />} />
+              <Route path="/team" element={<AdminUsersPage />} />
 
-            {/* Analysis Engine - used by Intelligence, protected */}
-            <Route path="/analysis-engine/set-kpis" element={
-              <ProtectedRoute>
-                <Layout>
-                  <SetKpisPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Onboarding Guides & Guided Tour */}
+              <Route path="/tutorials" element={<TutorialsPage />} />
+              <Route path="/tour" element={<TourPage />} />
 
-            {/* Settings - shared, protected */}
-            <Route path="/settings" element={
-              <ProtectedRoute>
-                <Layout>
-                  <SettingsPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/settings/security-analysis" element={
-              <ProtectedRoute>
-                <Layout>
-                  <div>Security Analysis Page (Placeholder)</div>
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/profile" element={
-              <ProtectedRoute>
-                <Layout>
-                  <SettingsPage />
-                </Layout>
-              </ProtectedRoute>
-            } />
+              {/* Workspace Settings & Personal Profile */}
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Branded 403 / 404 error pages */}
+            <Route path="/403" element={<SaasErrorPage status={403} />} />
+            <Route path="*" element={<SaasErrorPage status={404} />} />
           </Routes>
-        </Router>
-      </WorkspaceProvider>
-    </AuthProvider>
+        </AuthProvider>
+      </Router>
+    </SaasErrorBoundary>
   );
 }
 

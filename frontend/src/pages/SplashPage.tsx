@@ -1,82 +1,96 @@
-/**
- * Nexus - routing hub (shared brand layer)
- * Routes users to Launch or Intelligence landing pages. Keep only shared brand material here.
- */
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Rocket, Database } from 'lucide-react';
-import NavBar from '../components/navigation/NavBar';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import MarketingPage from '../components/marketing/MarketingPage';
+import FleetHeroCard from '../components/marketing/FleetHeroCard';
+import CredibilityStrip from '../components/marketing/CredibilityStrip';
+import { FLEET_APPS, METHOD_STEPS } from '../data/fleet';
+
+const FEATURED_IDS = ['aquasafe', 'author2publish', 'ghostwriter', '1000doors'];
 
 const SplashPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(true);
-  }, []);
+  const featured = FLEET_APPS.filter((app) => FEATURED_IDS.includes(app.id));
 
   return (
-    <>
-      <NavBar />
-      <div className="min-h-screen relative bg-gradient-to-br from-indigo-900 via-blue-900 to-blue-950 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:14px_24px]"></div>
-        <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-blue-500/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-        <div className="absolute top-1/3 right-1/6 w-96 h-96 bg-purple-500/15 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-        <div className="absolute bottom-1/4 left-1/3 w-96 h-96 bg-indigo-500/15 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
+    <MarketingPage title="Nexus Solutions — Idea to Production">
+      <section className="text-center">
+        <p className="text-sm font-medium uppercase tracking-wide text-blue-200/90">
+          Partnerships and opportunities
+        </p>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
+          From idea to production
+        </h1>
+        <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-blue-100/90 md:text-xl">
+          Nexus takes a brief and turns it into a live app. A brief is a short note about the idea.
+          We research the idea, build the app, and test it. Then the app goes live. You can see the
+          work, start a partnership talk, or visit Barnraiser.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to="/work"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-blue-500 px-7 py-3.5 text-base font-semibold text-white shadow-lg transition-colors hover:bg-blue-400"
+          >
+            See the work
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/partnerships"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 py-3.5 text-base font-medium text-white transition-colors hover:bg-white/20"
+          >
+            Open partnerships
+          </Link>
+        </div>
+      </section>
 
-        <div className="relative z-10 container mx-auto px-6 pb-12 pt-32 flex flex-col items-center min-h-screen">
-          <div className={`text-center transition-all duration-700 ${loaded ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-            <h1 className="text-6xl md:text-8xl font-bold tracking-wide text-white mb-4">
-              nex<span className="text-blue-300">us</span>
-            </h1>
-            <p className="text-lg md:text-xl text-blue-200/90 max-w-xl mx-auto">
-              Where data converges, insight emerges. Choose your path.
+      <section aria-labelledby="method-heading" className="mt-16">
+        <h2 id="method-heading" className="text-3xl font-semibold text-white">
+          The method
+        </h2>
+        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-blue-100/90">
+          Idea Studio already uses this path. We start with a brief. Then we do research and check
+          feasibility. Feasibility means asking if the idea can work. Then we build, stage, and go
+          live.
+        </p>
+        <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {METHOD_STEPS.map((item) => (
+            <li key={item.step} className="rounded-2xl border border-white/15 bg-white/5 p-6">
+              <p className="text-sm font-semibold text-blue-200">{item.step}</p>
+              <h3 className="mt-2 text-xl font-semibold text-white">{item.title}</h3>
+              <p className="mt-2 text-lg leading-relaxed text-blue-100/90">{item.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="fleet-heading" className="mt-16">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="fleet-heading" className="text-3xl font-semibold text-white">
+              Fleet applications
+            </h2>
+            <p className="mt-3 max-w-3xl text-lg leading-relaxed text-blue-100/90">
+              Here are some of the apps we have built.
             </p>
           </div>
-
-          {/* Dual CTA - Route to dedicated Launch vs Intelligence landing pages */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mt-16 transition-all duration-700 delay-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
-            <button
-              onClick={() => navigate('/launch-landing')}
-              className="group flex flex-col items-center p-8 rounded-2xl bg-white/10 backdrop-blur border border-white/20 hover:bg-amber-500/20 hover:border-amber-400/40 transition-all duration-300"
-            >
-              <Rocket className="h-12 w-12 text-amber-400 mb-4 group-hover:scale-110 transition-transform" />
-              <span className="font-semibold text-lg mb-2">Nexus Launch</span>
-              <span className="text-blue-200/80 text-sm mb-4">Start a new venture</span>
-              <span className="flex items-center text-amber-400 font-medium">
-                Learn more
-                <ChevronRight className="w-5 h-5 ml-1" />
-              </span>
-            </button>
-            <button
-              onClick={() => navigate('/intelligence-landing')}
-              className="group flex flex-col items-center p-8 rounded-2xl bg-white/10 backdrop-blur border border-white/20 hover:bg-indigo-500/20 hover:border-indigo-400/40 transition-all duration-300"
-            >
-              <Database className="h-12 w-12 text-indigo-400 mb-4 group-hover:scale-110 transition-transform" />
-              <span className="font-semibold text-lg mb-2">Nexus Intelligence</span>
-              <span className="text-blue-200/80 text-sm mb-4">Optimize an existing business</span>
-              <span className="flex items-center text-indigo-400 font-medium">
-                Learn more
-                <ChevronRight className="w-5 h-5 ml-1" />
-              </span>
-            </button>
-          </div>
-
-          <p className="mt-12 text-blue-300/80 text-sm flex items-center justify-center gap-4 flex-wrap">
-            <span>Already have an account?</span>
-            <button type="button" onClick={() => navigate('/login')} className="text-indigo-300 hover:text-indigo-200 underline font-medium">
-              Log in
-            </button>
-            <span className="text-blue-300/60">|</span>
-            <span>New here?</span>
-            <button type="button" onClick={() => navigate('/signup')} className="text-indigo-300 hover:text-indigo-200 underline font-medium">
-              Create account
-            </button>
-          </p>
+          <Link
+            to="/work"
+            className="inline-flex min-h-[44px] items-center text-base font-semibold text-blue-200 hover:text-white"
+          >
+            View all work
+          </Link>
         </div>
+        <div className="mt-8 grid grid-cols-1 gap-6">
+          {featured.map((app, index) => (
+            <FleetHeroCard key={app.id} app={app} featured={index === 0} />
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-16">
+        <CredibilityStrip />
       </div>
-    </>
+    </MarketingPage>
   );
 };
 
-export default SplashPage; 
+export default SplashPage;
