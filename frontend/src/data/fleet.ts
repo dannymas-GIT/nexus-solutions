@@ -14,12 +14,12 @@ export const FLEET_APPS: FleetApp[] = [
   {
     id: 'aquasafe',
     name: 'AquaSafe',
-    kicker: 'Water compliance',
+    kicker: 'Water quality',
     summary:
-      'AquaSafe watches water quality and plans sampling schedules. It also helps water districts and utilities follow compliance workflows.',
+      'AquaSafe shows water-quality records, sample results, and alerts. Water districts and utilities can see that information in one place.',
     href: 'https://aquasafe-solutions.us/',
     screenshot: '/images/fleet/aquasafe.png',
-    screenshotAlt: 'AquaSafe sample schedules calendar.',
+    screenshotAlt: 'AquaSafe water-quality records, sample results, and alerts.',
   },
   {
     id: 'author2publish',
