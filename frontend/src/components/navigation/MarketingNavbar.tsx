@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowRight, LogIn } from 'lucide-react';
+import { Menu, X, LogIn } from 'lucide-react';
 
 const PUBLIC_LINKS = [
-  { label: 'Overview', path: '/' },
-  { label: 'Corporate Services', path: '/services' },
+  { label: 'Work', path: '/work' },
+  { label: 'Partnerships', path: '/partnerships' },
+  { label: 'About', path: '/about' },
+  { label: 'Barnraiser', path: '/barnraiser' },
   { label: 'Privacy', path: '/privacy' },
 ];
 
@@ -33,7 +35,7 @@ const MarketingNavbar: React.FC = () => {
                 </span>
               </span>
               <span className="text-sm text-blue-200/80 hidden md:block">
-                Where data converges, insight emerges.
+                From idea to production.
               </span>
             </div>
           </Link>
@@ -71,13 +73,6 @@ const MarketingNavbar: React.FC = () => {
             >
               <LogIn className="w-4 h-4" />
               Sign In
-            </Link>
-            <Link
-              to="/request-audit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-base font-semibold shadow-sm transition-colors"
-            >
-              Request Audit
-              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -119,14 +114,6 @@ const MarketingNavbar: React.FC = () => {
           >
             <LogIn className="w-4 h-4" />
             Sign In
-          </Link>
-          <Link
-            to="/request-audit"
-            onClick={() => setMobileOpen(false)}
-            className="mt-2 flex items-center justify-center gap-2 w-full px-4 py-3 min-h-[44px] rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-base font-semibold"
-          >
-            Request Data Audit
-            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       )}

@@ -18,7 +18,12 @@ These run on every pipeline. Keep fast (< 30 seconds total).
 1. Wait for page load
 **Expected:**
 - Page loads within 3 seconds
-- See "Request Data Convergence Audit"
+- See "From idea to production"
+- See "Work"
+- See "Partnerships"
+- See "About"
+- See "Barnraiser"
+- See "Sign In"
 
 ### Test: Corporate Services Page
 **URL:** ${BASE_URL}/services
@@ -41,6 +46,45 @@ These run on every pipeline. Keep fast (< 30 seconds total).
 ## Feature Tests
 
 Add tests for new features here.
+
+### Test: Work Page Loads
+**URL:** ${BASE_URL}/work
+**Steps:**
+1. Wait for page load
+**Expected:**
+- Page loads within 5 seconds
+- See "Work"
+- See "AquaSafe"
+- See "Author2Publish"
+
+### Test: Partnerships Page Loads
+**URL:** ${BASE_URL}/partnerships
+**Steps:**
+1. Wait for page load
+**Expected:**
+- Page loads within 5 seconds
+- See "Open — not existing partnerships"
+- See "Author2Publish (A2P)"
+- See "Ghostwriter"
+- See "1000Doors"
+
+### Test: About Page Loads
+**URL:** ${BASE_URL}/about
+**Steps:**
+1. Wait for page load
+**Expected:**
+- Page loads within 5 seconds
+- See "Danny Mas"
+- See "Founder and CTO of OmniTech Solutions"
+
+### Test: Barnraiser Page Loads
+**URL:** ${BASE_URL}/barnraiser
+**Steps:**
+1. Wait for page load
+**Expected:**
+- Page loads within 5 seconds
+- See "Continue to barnraise.us"
+- See "Fleet feedback"
 
 ### Test: Data Sources & CSV Upload Loads
 **URL:** ${BASE_URL}/integrations
