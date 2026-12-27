@@ -62,7 +62,7 @@ const LoginPage: React.FC = () => {
               to="/"
               className="inline-flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-lg p-1"
             >
-              <img src="/favicon.svg" alt="Nexus Solutions" className="h-12 w-12" />
+              <img src="/images/nexus-mark.png" alt="Nexus Solutions" className="h-12 w-12 rounded-md" />
               <span className="text-3xl font-bold tracking-wide text-white">
                 nex<span className="text-blue-300">us</span>
               </span>

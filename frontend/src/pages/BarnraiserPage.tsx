@@ -28,8 +28,8 @@ const BarnraiserPage: React.FC = () => {
     <MarketingPage title="Barnraiser — Nexus Solutions">
       <h1 className="text-4xl font-bold text-white md:text-5xl">Barnraiser</h1>
       <p className="mt-4 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-        Barnraiser is the charitable arm: a community software lab where people share an idea, raise
-        a hand to help, and keep a live app standing. Nexus hands that work off to the Barnraiser
+        Barnraiser is the charitable arm. It is a community software lab. People share an idea,
+        raise a hand to help, and keep a live app standing. Nexus sends that work to the Barnraiser
         site.
       </p>
       <a
@@ -45,8 +45,8 @@ const BarnraiserPage: React.FC = () => {
       <section className="mt-12 rounded-2xl border border-white/15 bg-white/5 p-6 md:p-8">
         <h2 className="text-2xl font-semibold text-white">Fleet feedback</h2>
         <p className="mt-3 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-          There is no feedback backend in this repo. This form stores nothing. It opens your email
-          app with a draft to the public Nexus contact already listed on the Privacy page.
+          Pick an app and write a note. This opens your email app. The draft goes to{' '}
+          {PUBLIC_CONTACT_EMAIL}.
         </p>
         <form
           className="mt-6 space-y-5"

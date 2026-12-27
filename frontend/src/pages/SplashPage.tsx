@@ -21,8 +21,9 @@ const SplashPage: React.FC = () => {
           From idea to production
         </h1>
         <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-blue-100/90 md:text-xl">
-          Nexus takes a brief through research, build, staging, and a live app. This site presents
-          that work, open partnership conversations, and a path to Barnraiser.
+          Nexus takes a brief and turns it into a live app. A brief is a short note about the idea.
+          We research the idea, build the app, and test it. Then the app goes live. You can see the
+          work, start a partnership talk, or visit Barnraiser.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
@@ -46,8 +47,9 @@ const SplashPage: React.FC = () => {
           The method
         </h2>
         <p className="mt-3 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-          Idea Studio already uses this path: brief, research, feasibility, gated build, staging,
-          then production.
+          Idea Studio already uses this path. We start with a brief. Then we do research and check
+          feasibility. Feasibility means asking if the idea can work. Then we build, stage, and go
+          live.
         </p>
         <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
           {METHOD_STEPS.map((item) => (
@@ -67,7 +69,7 @@ const SplashPage: React.FC = () => {
               Fleet applications
             </h2>
             <p className="mt-3 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-              Public screenshots from the existing portfolio, where those images already exist.
+              Here are some of the apps we have built.
             </p>
           </div>
           <Link

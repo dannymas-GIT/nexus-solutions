@@ -23,7 +23,7 @@ const CredibilityStrip: React.FC = () => {
         Public notes
       </h2>
       <p className="mt-2 max-w-3xl text-lg leading-relaxed text-blue-100/90">
-        Two public posts, quoted and linked as published.
+        Here are two public posts about this work.
       </p>
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {POSTS.map((post) => (
