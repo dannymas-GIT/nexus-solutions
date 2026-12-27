@@ -22,16 +22,6 @@ export const FLEET_APPS: FleetApp[] = [
     screenshotAlt: 'AquaSafe sample schedules calendar.',
   },
   {
-    id: 'nexus',
-    name: 'Nexus Solutions',
-    kicker: 'Idea to production',
-    summary:
-      'Nexus Solutions takes a brief through research, build, staging, and a live production app.',
-    href: 'https://nexus-solutions.us',
-    screenshot: '/images/fleet/nexus.png',
-    screenshotAlt: 'Nexus Solutions public landing page.',
-  },
-  {
     id: 'author2publish',
     name: 'Author2Publish',
     kicker: 'A2P · publishing',
