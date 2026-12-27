@@ -24,6 +24,10 @@ import PortalManagerPage from './pages/PortalManagerPage';
 import AdminUsersPage from './pages/admin/users/AdminUsersPage';
 import ProfilePage from './pages/profile/ProfilePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import WorkPage from './pages/WorkPage';
+import AboutPage from './pages/AboutPage';
+import PartnershipsPage from './pages/PartnershipsPage';
+import BarnraiserPage from './pages/BarnraiserPage';
 
 function ProtectedWorkspaceLayout() {
   return (
@@ -47,6 +51,10 @@ function App() {
           <Routes>
             {/* Public marketing & authentication routes (no workspace sidebar/navbar) */}
             <Route path="/" element={<SplashPage />} />
+            <Route path="/work" element={<WorkPage />} />
+            <Route path="/partnerships" element={<PartnershipsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/barnraiser" element={<BarnraiserPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/request-audit" element={<RequestAuditPage />} />
             <Route path="/packages" element={<PackagesPage />} />

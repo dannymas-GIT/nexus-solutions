@@ -3,7 +3,16 @@
  * Only tracks public marketing routes; never fires on authenticated workspace or /portal/:token links.
  */
 
-const PUBLIC_PATHS = new Set(['/', '/services', '/request-audit', '/privacy']);
+const PUBLIC_PATHS = new Set([
+  '/',
+  '/work',
+  '/partnerships',
+  '/about',
+  '/barnraiser',
+  '/services',
+  '/request-audit',
+  '/privacy',
+]);
 
 declare global {
   interface Window {

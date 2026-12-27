@@ -13,12 +13,12 @@ const PrivacyPolicyPage: React.FC = () => {
   useEffect(() => {
     document.title = 'Privacy Policy — Nexus Solutions';
     return () => {
-      document.title = 'Nexus Solutions — Data Convergence & Executive Intelligence';
+      document.title = 'Nexus Solutions — Idea to Production';
     };
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-white">
+    <div className="marketing-surface min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-white">
       <MarketingNavbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-14 md:py-20">
         <p className="text-sm text-blue-200/80 mb-3">Last updated: {LAST_UPDATED}</p>

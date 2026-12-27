@@ -51,7 +51,7 @@ const LoginPage: React.FC = () => {
           className="inline-flex items-center gap-2 min-h-[44px] px-2 text-base font-medium text-blue-200 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span>Back to Nexus Overview</span>
+          <span>Back to Nexus</span>
         </Link>
       </div>
 
