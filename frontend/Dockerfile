@@ -6,8 +6,9 @@ WORKDIR /app
 # Copy package.json and package-lock.json (or yarn.lock)
 COPY package.json package-lock.json* ./
 
-# Ensure a clean install
-RUN rm -rf node_modules && npm ci
+# Install dependencies
+# Use ci for faster, deterministic installs
+RUN npm ci
 
 # Copy the rest of the application code
 COPY . .
