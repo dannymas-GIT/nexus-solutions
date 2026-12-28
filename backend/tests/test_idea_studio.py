@@ -16,8 +16,8 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.api.routes import auth, idea_studio  # noqa: E402
-from app.db import portal_db  # noqa: E402
+from app.api.routes import auth, idea_studio
+from app.db import portal_db
 
 app = FastAPI()
 app.include_router(auth.router, prefix="/api")

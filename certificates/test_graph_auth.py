@@ -1,10 +1,11 @@
-import os
-import requests
-from cryptography.hazmat.primitives import serialization, hashes
-from cryptography.hazmat.primitives.serialization import pkcs12
-import datetime
-import jwt
 import base64
+import datetime
+import os
+
+import jwt
+import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.serialization import pkcs12
 
 # Replace these values with your own
 TENANT_ID = "8fe97a37-6956-4bc2-8253-f97f816bc733"  # Directory ID
@@ -33,7 +34,7 @@ def get_token():
     }
     
     # Calculate expiration time (1 hour from now)
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
     exp = now + datetime.timedelta(hours=1)
     
     # JWT payload
@@ -149,13 +150,6 @@ def test_graph_api():
         
     # Test specific SharePoint site by ID (if you want to test this, replace SITE_ID with a real SharePoint site ID)
     print("\nTesting access with test file creation...")
-    
-    # Create small JSON content for testing
-    test_content = {
-        "name": "test_file.txt",
-        "description": "Created by NexusBusinessAgent for testing",
-        "fileSize": 123
-    }
     
     # Try to write to the test folder
     test_item = {
