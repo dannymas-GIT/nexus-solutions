@@ -5,9 +5,16 @@ import logging
 import os
 import tempfile
 from pathlib import Path
-from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Header,
+    HTTPException,
+    UploadFile,
+)
 
 from ...services.storage import get_storage_service
 from ...services.storage.base import StorageService
@@ -17,8 +24,8 @@ logger = logging.getLogger(__name__)
 
 
 def require_admin_api_key(
-    x_admin_api_key: Optional[str] = Header(None, alias="X-Admin-Api-Key"),
-    authorization: Optional[str] = Header(None, alias="Authorization"),
+    x_admin_api_key: str | None = Header(None, alias="X-Admin-Api-Key"),
+    authorization: str | None = Header(None, alias="Authorization"),
 ) -> None:
     """Require an operator API key for storage and admin endpoints."""
     expected = (
@@ -52,7 +59,7 @@ async def storage_status(_: None = Depends(require_admin_api_key)):
 @router.post("/upload")
 async def upload_file(
     file: UploadFile = File(...),
-    destination_path: Optional[str] = None,
+    destination_path: str | None = None,
     background_tasks: BackgroundTasks = None,
     _: None = Depends(require_admin_api_key),
     storage_service: StorageService = Depends(get_storage_service),
@@ -78,7 +85,7 @@ async def upload_file(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Failed to upload file: {e}")
+        logger.exception("Failed to upload file")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -95,7 +102,7 @@ async def list_files(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Failed to list files: {e}")
+        logger.exception("Failed to list files")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -112,7 +119,7 @@ async def create_folder(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Failed to create folder: {e}")
+        logger.exception("Failed to create folder")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -134,5 +141,5 @@ async def delete_file(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Failed to delete file: {e}")
+        logger.exception("Failed to delete file")
         raise HTTPException(status_code=500, detail=str(e))

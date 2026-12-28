@@ -1,21 +1,36 @@
-import os
-import json
-import requests
+import asyncio
+import base64
 import logging
+import mimetypes
+import os
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import BinaryIO, List, Dict, Any, Optional
-import base64
-import mimetypes
+from typing import Any, BinaryIO
 
-from cryptography.hazmat.primitives import serialization, hashes
-from cryptography.hazmat.primitives.serialization import pkcs12
 import jwt
+import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.serialization import pkcs12
 
 from ...core.config import settings
 from .base import StorageService
 
 logger = logging.getLogger(__name__)
+
+
+class OneDriveStorageError(RuntimeError):
+    """Raised when a Microsoft Graph or OneDrive storage call fails."""
+
+
+def _read_bytes(path: Path | str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _write_bytes(path: Path, data: bytes) -> None:
+    with open(path, "wb") as f:
+        f.write(data)
+
 
 class OneDriveStorageService(StorageService):
     """
@@ -45,8 +60,7 @@ class OneDriveStorageService(StorageService):
             return self._access_token
         
         # Load the PFX file
-        with open(self.cert_path, "rb") as f:
-            pfx_data = f.read()
+        pfx_data = await asyncio.to_thread(_read_bytes, self.cert_path)
         
         # Extract private key
         private_key, certificate, _ = pkcs12.load_key_and_certificates(
@@ -99,7 +113,7 @@ class OneDriveStorageService(StorageService):
             "scope": "https://graph.microsoft.com/.default"
         }
         
-        response = requests.post(token_url, data=token_data)
+        response = await asyncio.to_thread(requests.post, token_url, data=token_data)
         
         if response.status_code == 200:
             token_data = response.json()
@@ -110,9 +124,9 @@ class OneDriveStorageService(StorageService):
             return self._access_token
         else:
             logger.error(f"Failed to get access token: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to get access token: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to get access token: {response.status_code} - {response.text}")
     
-    def _get_headers(self, token: str, content_type: Optional[str] = "application/json") -> Dict[str, str]:
+    def _get_headers(self, token: str, content_type: str | None = "application/json") -> dict[str, str]:
         """Get the headers for a request."""
         headers = {
             "Authorization": f"Bearer {token}",
@@ -128,17 +142,17 @@ class OneDriveStorageService(StorageService):
         token = await self.get_access_token()
         
         # Get the drives for the site
-        url = f"https://graph.microsoft.com/v1.0/sites/root/drives"
-        response = requests.get(url, headers=self._get_headers(token))
+        url = "https://graph.microsoft.com/v1.0/sites/root/drives"
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
         
         if response.status_code != 200:
             logger.error(f"Failed to get drives: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to get drives: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to get drives: {response.status_code} - {response.text}")
         
         drives = response.json().get("value", [])
         if not drives:
             logger.error("No drives found")
-            raise Exception("No drives found")
+            raise OneDriveStorageError("No drives found")
         
         # Use the first document library found
         return drives[0]["id"]
@@ -150,7 +164,7 @@ class OneDriveStorageService(StorageService):
         
         # Check if the root folder exists
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{self.root_folder}"
-        response = requests.get(url, headers=self._get_headers(token))
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
         
         if response.status_code == 200:
             # Folder exists, return its ID
@@ -165,11 +179,11 @@ class OneDriveStorageService(StorageService):
             "@microsoft.graph.conflictBehavior": "rename"
         }
         
-        response = requests.post(url, headers=self._get_headers(token), json=data)
+        response = await asyncio.to_thread(requests.post, url, headers=self._get_headers(token), json=data)
         
         if response.status_code not in [201, 200]:
             logger.error(f"Failed to create root folder: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to create root folder: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to create root folder: {response.status_code} - {response.text}")
         
         return response.json()["id"]
     
@@ -189,8 +203,7 @@ class OneDriveStorageService(StorageService):
             raise FileNotFoundError(f"File not found: {file_path}")
         
         # Get file data
-        with open(file_path, "rb") as f:
-            file_data = f.read()
+        file_data = await asyncio.to_thread(_read_bytes, file_path)
         
         # Get MIME type
         content_type, _ = mimetypes.guess_type(str(file_path))
@@ -242,11 +255,11 @@ class OneDriveStorageService(StorageService):
         else:
             file_data = file_stream
         
-        response = requests.put(url, headers=headers, data=file_data)
+        response = await asyncio.to_thread(requests.put, url, headers=headers, data=file_data)
         
         if response.status_code not in [200, 201]:
             logger.error(f"Failed to upload file: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to upload file: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to upload file: {response.status_code} - {response.text}")
         
         # Return the webUrl from the response
         return response.json().get("webUrl", "")
@@ -268,18 +281,17 @@ class OneDriveStorageService(StorageService):
         # Build the download URL
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{self.root_folder}/{file_path}:/content"
         
-        response = requests.get(url, headers=self._get_headers(token, None))
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token, None))
         
         if response.status_code != 200:
             logger.error(f"Failed to download file: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to download file: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to download file: {response.status_code} - {response.text}")
         
         # Ensure parent directory exists
         destination_path.parent.mkdir(parents=True, exist_ok=True)
         
         # Write the file
-        with open(destination_path, "wb") as f:
-            f.write(response.content)
+        await asyncio.to_thread(_write_bytes, destination_path, response.content)
         
         return destination_path
     
@@ -299,15 +311,15 @@ class OneDriveStorageService(StorageService):
         # Build the URL
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{self.root_folder}/{file_path}"
         
-        response = requests.get(url, headers=self._get_headers(token))
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
         
         if response.status_code != 200:
             logger.error(f"Failed to get file URL: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to get file URL: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to get file URL: {response.status_code} - {response.text}")
         
         return response.json().get("webUrl", "")
     
-    async def list_files(self, folder_path: str) -> List[Dict[str, Any]]:
+    async def list_files(self, folder_path: str) -> list[dict[str, Any]]:
         """
         List files in a folder.
         
@@ -324,11 +336,11 @@ class OneDriveStorageService(StorageService):
         path = f"{self.root_folder}/{folder_path}" if folder_path else self.root_folder
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{path}:/children"
         
-        response = requests.get(url, headers=self._get_headers(token))
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
         
         if response.status_code != 200:
             logger.error(f"Failed to list files: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to list files: {response.status_code} - {response.text}")
+            raise OneDriveStorageError(f"Failed to list files: {response.status_code} - {response.text}")
         
         return response.json().get("value", [])
     
@@ -348,7 +360,7 @@ class OneDriveStorageService(StorageService):
         # Build the URL
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{self.root_folder}/{file_path}"
         
-        response = requests.delete(url, headers=self._get_headers(token))
+        response = await asyncio.to_thread(requests.delete, url, headers=self._get_headers(token))
         
         if response.status_code == 204:
             return True
@@ -385,7 +397,7 @@ class OneDriveStorageService(StorageService):
             
             # Check if the folder exists
             url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{current_path}"
-            response = requests.get(url, headers=self._get_headers(token))
+            response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
             
             if response.status_code == 200:
                 # Folder exists, get its ID
@@ -404,11 +416,11 @@ class OneDriveStorageService(StorageService):
                 "@microsoft.graph.conflictBehavior": "rename"
             }
             
-            response = requests.post(url, headers=self._get_headers(token), json=data)
+            response = await asyncio.to_thread(requests.post, url, headers=self._get_headers(token), json=data)
             
             if response.status_code not in [201, 200]:
                 logger.error(f"Failed to create folder: {response.status_code} - {response.text}")
-                raise Exception(f"Failed to create folder: {response.status_code} - {response.text}")
+                raise OneDriveStorageError(f"Failed to create folder: {response.status_code} - {response.text}")
             
             parent_id = response.json()["id"]
         
@@ -431,6 +443,6 @@ class OneDriveStorageService(StorageService):
         path = f"{self.root_folder}/{folder_path}" if folder_path else self.root_folder
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{path}"
         
-        response = requests.get(url, headers=self._get_headers(token))
+        response = await asyncio.to_thread(requests.get, url, headers=self._get_headers(token))
         
         return response.status_code == 200 

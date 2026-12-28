@@ -1,14 +1,17 @@
-import os
 import asyncio
+import logging
+import os
 import sys
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 sys.path.insert(0, '.')
 
+from app.core.config import settings
 from app.services.document import get_document_service
 from app.services.storage import get_storage_service
-from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 # Print the current working directory
 print(f"Current working directory: {os.getcwd()}")
@@ -58,6 +61,7 @@ async def test_generate_document(document_type='pdf'):
         print(f"Error generating document: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error generating document")
         return None
 
 async def test_storage_service():
@@ -70,7 +74,7 @@ async def test_storage_service():
         
         # If PDF doesn't exist, create a simple text file to test with
         if not input_file.exists():
-            print(f"PDF file not found, creating a test file instead")
+            print("PDF file not found, creating a test file instead")
             test_file = Path("output/onedrive_test.txt")
             
             # Create output directory if it doesn't exist
@@ -78,8 +82,11 @@ async def test_storage_service():
             output_dir.mkdir(exist_ok=True)
             
             # Create a simple test file
-            with open(test_file, "w") as f:
-                f.write("This is a test file for OneDrive upload.")
+            def _write_test_file() -> None:
+                with open(test_file, "w") as f:
+                    f.write("This is a test file for OneDrive upload.")
+
+            await asyncio.to_thread(_write_test_file)
             
             input_file = test_file
         
@@ -105,6 +112,7 @@ async def test_storage_service():
         print(f"Error testing storage service: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error testing storage service")
         return None
 
 if __name__ == "__main__":

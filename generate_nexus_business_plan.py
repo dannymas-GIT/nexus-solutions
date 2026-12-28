@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 import asyncio
+import logging
 import sys
-import os
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 # Add the backend directory to the Python path
 sys.path.insert(0, str(Path(__file__).parent / "backend"))
@@ -14,6 +14,9 @@ from app.services.storage.onedrive import OneDriveStorageService
 
 # Import the template creation script
 from create_pptx_template import create_nexus_template
+
+logger = logging.getLogger(__name__)
+
 
 async def ensure_storage_ready():
     """Ensure the storage service is properly initialized."""
@@ -100,12 +103,13 @@ async def generate_business_plan_materials():
         onedrive_pptx_path = f"presentations/nexus_business_plan_{datetime.now().strftime('%Y%m%d')}.pptx"
         print(f"Uploading to OneDrive at path: {onedrive_pptx_path}")
         pptx_url = await storage_service.upload_file(pptx_result, onedrive_pptx_path)
-        print(f"PowerPoint presentation uploaded successfully!")
+        print("PowerPoint presentation uploaded successfully!")
         print(f"Access URL: {pptx_url}")
     except Exception as e:
         print(f"Error generating PowerPoint presentation: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error generating PowerPoint presentation")
     
     print()
     
@@ -126,12 +130,13 @@ async def generate_business_plan_materials():
         onedrive_pdf_path = f"documents/nexus_business_plan_{datetime.now().strftime('%Y%m%d')}.pdf"
         print(f"Uploading to OneDrive at path: {onedrive_pdf_path}")
         pdf_url = await storage_service.upload_file(pdf_result, onedrive_pdf_path)
-        print(f"PDF uploaded successfully!")
+        print("PDF uploaded successfully!")
         print(f"Access URL: {pdf_url}")
     except Exception as e:
         print(f"Error generating PDF: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error generating PDF")
     
     print()
     print("=" * 80)

@@ -13,9 +13,9 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.core.dependencies import create_access_token  # noqa: E402
-from app.db import portal_db  # noqa: E402
-from app.main import app  # noqa: E402
+from app.core.dependencies import create_access_token
+from app.db import portal_db
+from app.main import app
 
 
 class Phase3RbacTests(unittest.TestCase):

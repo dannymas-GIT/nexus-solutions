@@ -1,20 +1,22 @@
-import os
+import asyncio
 import json
 import logging
-import mimetypes
-from pathlib import Path
-from typing import Dict, Any, List, Optional
 from datetime import datetime
-from io import BytesIO
+from pathlib import Path
+from typing import Any
 
 from docx import Document
-from docx.shared import Pt, Inches
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 from ...core.config import settings
 from .base import DocumentService
 
 logger = logging.getLogger(__name__)
+
+
+def _read_json_file(path: Path) -> Any:
+    with open(path, "r") as f:
+        return json.load(f)
+
 
 class DocxDocumentService(DocumentService):
     """Service for generating Word documents."""
@@ -52,8 +54,8 @@ class DocxDocumentService(DocumentService):
     async def generate_document(
         self, 
         template_name: str, 
-        data: Dict[str, Any], 
-        output_path: Optional[str] = None
+        data: dict[str, Any], 
+        output_path: str | None = None
     ) -> Path:
         """
         Generate a Word document from a template and data.
@@ -97,7 +99,7 @@ class DocxDocumentService(DocumentService):
         
         return output_file
     
-    def _process_paragraph(self, paragraph, data: Dict[str, Any]):
+    def _process_paragraph(self, paragraph, data: dict[str, Any]):
         """
         Process a paragraph in a document, replacing placeholders with data.
         
@@ -130,7 +132,7 @@ class DocxDocumentService(DocumentService):
         # Set the new text to the first run
         paragraph.runs[0].text = new_text
     
-    async def list_templates(self) -> List[Dict[str, Any]]:
+    async def list_templates(self) -> list[dict[str, Any]]:
         """
         List available Word templates.
         
@@ -158,7 +160,7 @@ class DocxDocumentService(DocumentService):
         
         return templates
     
-    async def get_template_info(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_info(self, template_name: str) -> dict[str, Any]:
         """
         Get information about a specific template.
         
@@ -181,15 +183,14 @@ class DocxDocumentService(DocumentService):
         # Try to get info from the info file
         if info_path.exists():
             try:
-                with open(info_path, "r") as f:
-                    file_info = json.load(f)
-                    info.update(file_info)
-            except Exception as e:
+                file_info = await asyncio.to_thread(_read_json_file, info_path)
+                info.update(file_info)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template info file: {e}")
         
         return info
     
-    async def get_template_schema(self, template_name: str) -> Dict[str, Any]:
+    async def get_template_schema(self, template_name: str) -> dict[str, Any]:
         """
         Get the schema of data required for a specific template.
         
@@ -211,10 +212,9 @@ class DocxDocumentService(DocumentService):
         # Try to get schema from the schema file
         if schema_path.exists():
             try:
-                with open(schema_path, "r") as f:
-                    file_schema = json.load(f)
-                    schema.update(file_schema)
-            except Exception as e:
+                file_schema = await asyncio.to_thread(_read_json_file, schema_path)
+                schema.update(file_schema)
+            except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
                 logger.error(f"Error reading template schema file: {e}")
         else:
             # If no schema file exists, try to extract placeholders from the template
@@ -246,7 +246,7 @@ class DocxDocumentService(DocumentService):
                     schema["properties"][placeholder] = {"type": "string"}
                     schema["required"].append(placeholder)
             
-            except Exception as e:
-                logger.error(f"Error extracting placeholders from template: {e}")
+            except Exception:
+                logger.exception("Error extracting placeholders from template")
         
         return schema 

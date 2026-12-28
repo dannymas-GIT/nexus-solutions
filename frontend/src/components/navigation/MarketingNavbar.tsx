@@ -25,7 +25,7 @@ const MarketingNavbar: React.FC = () => {
             <img
               src="/images/nexus-mark.png"
               alt="Nexus Solutions"
-              className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-md"
+              className="h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 rounded-md"
             />
             <div className="flex flex-col leading-tight min-w-0">
               <span className="text-2xl font-bold tracking-wide text-white">

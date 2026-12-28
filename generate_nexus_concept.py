@@ -1,14 +1,17 @@
 import asyncio
+import logging
 import sys
-import os
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 # Add the backend directory to the Python path
 sys.path.insert(0, str(Path(__file__).parent / "backend"))
 
 from app.services.document import get_document_service
 from app.services.storage import get_storage_service
+
+logger = logging.getLogger(__name__)
+
 
 async def generate_nexus_concept():
     """Generate a PPTX presentation for the Nexus Solutions business concept."""
@@ -58,7 +61,7 @@ async def generate_nexus_concept():
     # Define output path for the presentation
     output_path = "output/nexus_concept_presentation.pptx"
     
-    print(f"Generating Nexus concept presentation...")
+    print("Generating Nexus concept presentation...")
     try:
         # Generate the document
         result = await document_service.generate_document(
@@ -74,7 +77,7 @@ async def generate_nexus_concept():
         
         print(f"Uploading to OneDrive at path: {onedrive_path}")
         file_url = await storage_service.upload_file(result, onedrive_path)
-        print(f"Presentation uploaded successfully!")
+        print("Presentation uploaded successfully!")
         print(f"Access URL: {file_url}")
         
         return file_url
@@ -82,6 +85,7 @@ async def generate_nexus_concept():
         print(f"Error generating presentation: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error generating presentation")
         return None
 
 if __name__ == "__main__":

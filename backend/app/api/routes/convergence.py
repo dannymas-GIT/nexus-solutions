@@ -7,9 +7,9 @@ import io
 import json
 import re
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from docx import Document as DocxDocument
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
@@ -43,7 +43,7 @@ MAX_CSV_BYTES = 5 * 1024 * 1024
 ALLOWED_AGGREGATIONS = {"manual", "sum", "avg", "min", "max", "count"}
 ALLOWED_DIRECTIONS = {"higher_is_better", "lower_is_better"}
 
-CORPORATE_KPI_TEMPLATES: List[Dict[str, Any]] = [
+CORPORATE_KPI_TEMPLATES: list[dict[str, Any]] = [
     {
         "key": "monthly-revenue",
         "name": "Monthly Recurring Revenue (MRR)",
@@ -102,10 +102,10 @@ CORPORATE_KPI_TEMPLATES: List[Dict[str, Any]] = [
 
 
 def _utc_now_naive() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
-def _parse_number(raw: Any) -> Optional[float]:
+def _parse_number(raw: Any) -> float | None:
     if raw is None:
         return None
     text = str(raw).strip()
@@ -120,7 +120,7 @@ def _parse_number(raw: Any) -> Optional[float]:
         return None
 
 
-def _profile_csv_bytes(raw: bytes) -> tuple[int, List[Dict[str, Any]], List[Dict[str, str]]]:
+def _profile_csv_bytes(raw: bytes) -> tuple[int, list[dict[str, Any]], list[dict[str, str]]]:
     try:
         decoded = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -131,8 +131,8 @@ def _profile_csv_bytes(raw: bytes) -> tuple[int, List[Dict[str, Any]], List[Dict
     if not fieldnames:
         raise HTTPException(status_code=400, detail="CSV file must contain a header row")
 
-    rows: List[Dict[str, str]] = []
-    numeric_buckets: Dict[str, List[float]] = {col: [] for col in fieldnames}
+    rows: list[dict[str, str]] = []
+    numeric_buckets: dict[str, list[float]] = {col: [] for col in fieldnames}
 
     for row in reader:
         normalized = {col: (row.get(col) or "").strip() for col in fieldnames}
@@ -144,11 +144,11 @@ def _profile_csv_bytes(raw: bytes) -> tuple[int, List[Dict[str, Any]], List[Dict
             if val is not None:
                 numeric_buckets[col].append(val)
 
-    columns: List[Dict[str, Any]] = []
+    columns: list[dict[str, Any]] = []
     for col in fieldnames:
         nums = numeric_buckets[col]
         is_numeric = len(nums) > 0 and (len(nums) / max(len(rows), 1)) >= 0.5
-        col_info: Dict[str, Any] = {
+        col_info: dict[str, Any] = {
             "name": col,
             "type": "number" if is_numeric else "text",
             "nonEmptyCount": sum(1 for r in rows if r.get(col)),
@@ -199,7 +199,7 @@ def _format_metric_value(value: float, unit: str) -> str:
     return f"{value:,.2f}" if value % 1 else f"{int(value):,}"
 
 
-def _serialize_source(src: DataSourceSnapshot) -> Dict[str, Any]:
+def _serialize_source(src: DataSourceSnapshot) -> dict[str, Any]:
     try:
         cols = json.loads(src.columns_json or "[]")
     except json.JSONDecodeError:
@@ -228,7 +228,7 @@ def _serialize_source(src: DataSourceSnapshot) -> Dict[str, Any]:
     }
 
 
-def _serialize_kpi(kpi: KpiMetric, source_names: Dict[str, str]) -> Dict[str, Any]:
+def _serialize_kpi(kpi: KpiMetric, source_names: dict[str, str]) -> dict[str, Any]:
     pct, status = _compute_kpi_attainment(kpi)
     return {
         "id": kpi.id,
@@ -309,24 +309,24 @@ class KpiCreate(BaseModel):
     direction: str = Field("higher_is_better", max_length=16)
     target_value: float = Field(..., alias="targetValue")
     actual_value: float = Field(0.0, alias="actualValue")
-    source_id: Optional[str] = Field(None, alias="sourceId")
-    source_column: Optional[str] = Field(None, alias="sourceColumn")
+    source_id: str | None = Field(None, alias="sourceId")
+    source_column: str | None = Field(None, alias="sourceColumn")
     aggregation: str = Field("manual", max_length=32)
 
 
 class KpiUpdate(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    name: Optional[str] = Field(None, min_length=2, max_length=256)
-    category: Optional[str] = Field(None, max_length=64)
-    description: Optional[str] = Field(None, max_length=1000)
-    unit: Optional[str] = Field(None, max_length=32)
-    direction: Optional[str] = Field(None, max_length=16)
-    target_value: Optional[float] = Field(None, alias="targetValue")
-    actual_value: Optional[float] = Field(None, alias="actualValue")
-    source_id: Optional[str] = Field(None, alias="sourceId")
-    source_column: Optional[str] = Field(None, alias="sourceColumn")
-    aggregation: Optional[str] = Field(None, max_length=32)
+    name: str | None = Field(None, min_length=2, max_length=256)
+    category: str | None = Field(None, max_length=64)
+    description: str | None = Field(None, max_length=1000)
+    unit: str | None = Field(None, max_length=32)
+    direction: str | None = Field(None, max_length=16)
+    target_value: float | None = Field(None, alias="targetValue")
+    actual_value: float | None = Field(None, alias="actualValue")
+    source_id: str | None = Field(None, alias="sourceId")
+    source_column: str | None = Field(None, alias="sourceColumn")
+    aggregation: str | None = Field(None, max_length=32)
 
 
 class ReportCreate(BaseModel):
@@ -336,8 +336,8 @@ class ReportCreate(BaseModel):
     company_name: str = Field("", alias="companyName", max_length=256)
     period_label: str = Field("", alias="periodLabel", max_length=128)
     executive_summary: str = Field("", alias="executiveSummary", max_length=8000)
-    kpi_ids: List[str] = Field(default_factory=list, alias="kpiIds")
-    source_ids: List[str] = Field(default_factory=list, alias="sourceIds")
+    kpi_ids: list[str] = Field(default_factory=list, alias="kpiIds")
+    source_ids: list[str] = Field(default_factory=list, alias="sourceIds")
 
 
 class PublishPortalRequest(BaseModel):
@@ -481,7 +481,7 @@ def create_kpi(body: KpiCreate, db: Session = Depends(get_db)):
     actual = float(body.actual_value)
     source_id = body.source_id.strip() if body.source_id else None
     source_col = body.source_column.strip() if body.source_column else None
-    source_names: Dict[str, str] = {}
+    source_names: dict[str, str] = {}
 
     if source_id and source_col and agg != "manual":
         src = db.query(DataSourceSnapshot).filter(DataSourceSnapshot.id == source_id).first()
@@ -570,7 +570,7 @@ def delete_kpi(kpi_id: str, db: Session = Depends(get_db)):
 
 def _resolve_report_context(
     report: ExecutiveReport, db: Session
-) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     sources_all = db.query(DataSourceSnapshot).all()
     source_names = {s.id: s.name for s in sources_all}
     try:
@@ -599,7 +599,7 @@ def _resolve_report_context(
     )
 
 
-def _serialize_report(report: ExecutiveReport, db: Session) -> Dict[str, Any]:
+def _serialize_report(report: ExecutiveReport, db: Session) -> dict[str, Any]:
     kpis, sources = _resolve_report_context(report, db)
     return {
         "id": report.id,
@@ -619,7 +619,7 @@ def _serialize_report(report: ExecutiveReport, db: Session) -> Dict[str, Any]:
 
 
 def _render_report_pdf(
-    report: ExecutiveReport, kpis: List[Dict[str, Any]], sources: List[Dict[str, Any]]
+    report: ExecutiveReport, kpis: list[dict[str, Any]], sources: list[dict[str, Any]]
 ) -> bytes:
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=letter, topMargin=48, bottomMargin=48)
@@ -713,7 +713,7 @@ def _render_report_pdf(
 
 
 def _render_report_docx(
-    report: ExecutiveReport, kpis: List[Dict[str, Any]], sources: List[Dict[str, Any]]
+    report: ExecutiveReport, kpis: list[dict[str, Any]], sources: list[dict[str, Any]]
 ) -> bytes:
     doc = DocxDocument()
     doc.add_heading(report.title, level=0)
@@ -761,7 +761,7 @@ def _render_report_docx(
 
 
 def _render_report_pptx(
-    report: ExecutiveReport, kpis: List[Dict[str, Any]], sources: List[Dict[str, Any]]
+    report: ExecutiveReport, kpis: list[dict[str, Any]], sources: list[dict[str, Any]]
 ) -> bytes:
     prs = Presentation()
     title_slide = prs.slides.add_slide(prs.slide_layouts[0])
@@ -817,7 +817,7 @@ def _render_report_pptx(
 
 
 def _render_portal_html(
-    report: ExecutiveReport, kpis: List[Dict[str, Any]], sources: List[Dict[str, Any]]
+    report: ExecutiveReport, kpis: list[dict[str, Any]], sources: list[dict[str, Any]]
 ) -> str:
     kpi_cards = ""
     for k in kpis:

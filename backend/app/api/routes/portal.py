@@ -11,9 +11,8 @@ import tarfile
 import time
 import uuid
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Optional
 
 import jwt
 from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
@@ -21,7 +20,13 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from ...db.portal_db import PortalAction, PortalDeliverable, PortalMagicLink, get_db, get_session_factory
+from ...db.portal_db import (
+    PortalAction,
+    PortalDeliverable,
+    PortalMagicLink,
+    get_db,
+    get_session_factory,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +36,7 @@ INSECURE_DEFAULT_SECRETS = {"", "change-me-in-production", "changeme", "secret"}
 
 
 def _utc_now_naive() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _bundle_root() -> Path:
@@ -52,7 +57,7 @@ def _public_base() -> str:
     return os.environ.get("PORTAL_PUBLIC_BASE", "https://nexus-solutions.us").rstrip("/")
 
 
-def _require_api_key(x_portal_api_key: Optional[str] = Header(None, alias="X-Portal-Api-Key")):
+def _require_api_key(x_portal_api_key: str | None = Header(None, alias="X-Portal-Api-Key")):
     expected = (os.environ.get("PORTAL_API_KEY") or "").strip()
     if not expected:
         raise HTTPException(status_code=503, detail="PORTAL_API_KEY not configured on server")
@@ -137,7 +142,7 @@ class LinkRequest(BaseModel):
 class ActionBody(BaseModel):
     token: str
     action: str
-    message: Optional[str] = None
+    message: str | None = None
 
 
 def _send_ses_email(to_addr: str, subject: str, body_text: str) -> bool:
@@ -159,8 +164,8 @@ def _send_ses_email(to_addr: str, subject: str, body_text: str) -> bool:
             },
         )
         return True
-    except Exception as e:  # noqa: BLE001
-        logger.exception("SES send failed: %s", e)
+    except Exception:
+        logger.exception("SES send failed")
         return False
 
 
@@ -176,7 +181,7 @@ def create_magic_link_for_deliverable(
 
     jti = uuid.uuid4().hex
     exp_dt = d.expires_at or (_utc_now_naive() + timedelta(days=14))
-    exp_ts = int(exp_dt.replace(tzinfo=timezone.utc).timestamp()) if exp_dt else int(time.time()) + 86400 * 14
+    exp_ts = int(exp_dt.replace(tzinfo=UTC).timestamp()) if exp_dt else int(time.time()) + 86400 * 14
 
     ml = PortalMagicLink(
         jti=jti,
