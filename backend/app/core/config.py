@@ -1,6 +1,6 @@
-from pathlib import Path
 import secrets
-from typing import List, Optional, Union
+from pathlib import Path
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -21,11 +21,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8
 
     # CORS Configuration (comma-separated string or JSON list)
-    BACKEND_CORS_ORIGINS: List[str] = DEFAULT_CORS_ORIGINS.copy()
+    BACKEND_CORS_ORIGINS: list[str] = DEFAULT_CORS_ORIGINS.copy()
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
-    def assemble_cors_origins(cls, v: Union[str, List[str], None]) -> List[str]:
+    def assemble_cors_origins(cls, v: str | list[str] | None) -> list[str]:
         if v is None or v == "":
             return DEFAULT_CORS_ORIGINS.copy()
         if isinstance(v, str) and not v.startswith("["):
@@ -40,16 +40,16 @@ class Settings(BaseSettings):
     NEXUS_WORKSPACE_ROOT: str = str(REPO_ROOT)
 
     # Admin / Storage API key (falls back to PORTAL_API_KEY when unset)
-    NEXUS_ADMIN_API_KEY: Optional[str] = None
+    NEXUS_ADMIN_API_KEY: str | None = None
 
     # Optional notification recipient for corporate audit leads
-    LEADS_NOTIFY_EMAIL: Optional[str] = None
+    LEADS_NOTIFY_EMAIL: str | None = None
 
     # Azure AD Configuration (supply via environment variables)
-    AZURE_TENANT_ID: Optional[str] = None
-    AZURE_CLIENT_ID: Optional[str] = None
-    CERT_PATH: Optional[str] = None
-    CERT_PASSWORD: Optional[str] = None
+    AZURE_TENANT_ID: str | None = None
+    AZURE_CLIENT_ID: str | None = None
+    CERT_PATH: str | None = None
+    CERT_PASSWORD: str | None = None
 
     # Graph API Configuration
     GRAPH_API_VERSION: str = "v1.0"
@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     STORAGE_PROVIDER: str = "local"  # Options: onedrive, sharepoint, local
 
     # SharePoint settings
-    SHAREPOINT_SITE_NAME: Optional[str] = None
+    SHAREPOINT_SITE_NAME: str | None = None
     SHAREPOINT_DOCUMENT_LIBRARY: str = "documents"
 
     # OneDrive settings
@@ -73,17 +73,17 @@ class Settings(BaseSettings):
     PDF_TEMPLATES_PATH: str = str(BACKEND_DIR / "data" / "templates" / "pdf")
 
     # OpenAI Configuration
-    OPENAI_API_KEY: Optional[str] = None
+    OPENAI_API_KEY: str | None = None
 
     # Database Configuration
-    DATABASE_URL: Optional[str] = None
+    DATABASE_URL: str | None = None
 
     # Idea Studio (shared TheHelm control-api integration)
-    IDEA_STUDIO_API_BASE_URL: Optional[str] = None
-    IDEA_STUDIO_PUBLIC_URL: Optional[str] = None
+    IDEA_STUDIO_API_BASE_URL: str | None = None
+    IDEA_STUDIO_PUBLIC_URL: str | None = None
     IDEA_STUDIO_TENANT_ID: str = "nexus-solutions"
     IDEA_STUDIO_STAGING_DOMAIN: str = "nexus-solutions.us"
-    IDEA_STUDIO_API_TOKEN: Optional[str] = None
+    IDEA_STUDIO_API_TOKEN: str | None = None
     IDEA_STUDIO_TIMEOUT_SECONDS: int = 180
 
     model_config = SettingsConfigDict(case_sensitive=True, env_file=".env", extra="ignore")

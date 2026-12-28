@@ -3,10 +3,9 @@
 Setup script to initialize the Nexus Business Builder environment.
 This sets up the necessary directories and files for the application.
 """
-import os
+import logging
 import shutil
 from pathlib import Path
-import logging
 
 # Configure logging
 logging.basicConfig(

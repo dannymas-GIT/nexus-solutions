@@ -1,0 +1,36 @@
+# CI runs `ruff check .` from the repository root with the default rule set.
+target-version = "py311"
+
+[lint.flake8-bugbear]
+# FastAPI declares request parameters and dependencies with these default
+# argument markers. The calls are intentional and immutable, so B008 should
+# not treat them as mutable defaults. Bare `Path` is omitted because this
+# codebase also uses pathlib.Path.
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.params.Depends",
+    "fastapi.Query",
+    "fastapi.params.Query",
+    "fastapi.Path",
+    "fastapi.params.Path",
+    "fastapi.Body",
+    "fastapi.params.Body",
+    "fastapi.Form",
+    "fastapi.params.Form",
+    "fastapi.Header",
+    "fastapi.params.Header",
+    "fastapi.File",
+    "fastapi.params.File",
+    "fastapi.Cookie",
+    "fastapi.params.Cookie",
+    "fastapi.Security",
+    "fastapi.params.Security",
+    "Depends",
+    "Query",
+    "Body",
+    "Form",
+    "Header",
+    "File",
+    "Cookie",
+    "Security",
+]

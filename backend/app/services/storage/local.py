@@ -1,10 +1,10 @@
-import os
-import shutil
+import asyncio
 import logging
+import mimetypes
+import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import BinaryIO, List, Dict, Any, Optional
-import mimetypes
+from typing import Any, BinaryIO
 
 from ...core.config import settings
 from .base import StorageService
@@ -79,13 +79,16 @@ class LocalStorageService(StorageService):
         dest_full_path.parent.mkdir(parents=True, exist_ok=True)
         
         # Write the file from the stream
-        with open(dest_full_path, 'wb') as f:
-            # Read the stream in chunks to handle large files
-            chunk_size = 1024 * 1024  # 1MB chunks
-            chunk = file_stream.read(chunk_size)
-            while chunk:
-                f.write(chunk)
+        def _write_stream() -> None:
+            with open(dest_full_path, 'wb') as f:
+                # Read the stream in chunks to handle large files
+                chunk_size = 1024 * 1024  # 1MB chunks
                 chunk = file_stream.read(chunk_size)
+                while chunk:
+                    f.write(chunk)
+                    chunk = file_stream.read(chunk_size)
+
+        await asyncio.to_thread(_write_stream)
         
         logger.info(f"File uploaded from stream to {dest_full_path}")
         
@@ -137,7 +140,7 @@ class LocalStorageService(StorageService):
         
         return f"file://{full_path.absolute()}"
     
-    async def list_files(self, folder_path: str) -> List[Dict[str, Any]]:
+    async def list_files(self, folder_path: str) -> list[dict[str, Any]]:
         """
         List files in a folder.
         
@@ -205,8 +208,8 @@ class LocalStorageService(StorageService):
                 file_full_path.unlink()
             logger.info(f"Deleted file/folder: {file_full_path}")
             return True
-        except Exception as e:
-            logger.error(f"Error deleting {file_full_path}: {str(e)}")
+        except OSError as e:
+            logger.error(f"Error deleting {file_full_path}: {e!s}")
             return False
     
     async def create_folder(self, folder_path: str) -> str:

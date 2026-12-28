@@ -4,10 +4,10 @@ Standalone test script for Local Storage integration.
 This script tests file operations without requiring FastAPI or other dependencies.
 """
 import asyncio
+import logging
 import os
 import tempfile
 from pathlib import Path
-import logging
 
 # Configure logging
 logging.basicConfig(
@@ -18,10 +18,12 @@ logger = logging.getLogger(__name__)
 
 # Add the backend directory to the path so we can import modules
 import sys
+
 sys.path.append(os.path.join(os.path.dirname(__file__), "backend"))
 
-from app.services.storage import get_storage_service
 from app.core.config import settings
+from app.services.storage import get_storage_service
+
 
 class LocalStorageTest:
     """Test class for Local Storage operations."""
@@ -45,7 +47,7 @@ class LocalStorageTest:
         """Create a test file and upload it."""
         # Create a test file
         with tempfile.NamedTemporaryFile(delete=False, suffix=".txt") as temp_file:
-            test_content = f"This is a test file for local storage."
+            test_content = "This is a test file for local storage."
             temp_file.write(test_content.encode('utf-8'))
             temp_path = temp_file.name
         
@@ -73,8 +75,8 @@ class LocalStorageTest:
                 logger.info(f"  - {file['name']} ({file['type']})")
             
             return files
-        except Exception as e:
-            logger.error(f"Error listing files: {e}")
+        except Exception:
+            logger.exception("Error listing files")
             return []
     
     async def download_test_file(self, file_path):
@@ -85,7 +87,7 @@ class LocalStorageTest:
             
             logger.info(f"Downloading file {file_path} to {download_path}")
             
-            result_path = await self.storage_service.download_file(file_path, download_path)
+            await self.storage_service.download_file(file_path, download_path)
             
             # Read the content to verify
             content = download_path.read_text()
@@ -116,7 +118,7 @@ class LocalStorageTest:
         folder_name = await self.create_test_folder()
         
         print("\n2. Creating test file...")
-        file_path, file_url = await self.create_test_file(folder_name)
+        file_path, _file_url = await self.create_test_file(folder_name)
         
         print("\n3. Listing files in root folder...")
         await self.list_files()
@@ -125,7 +127,7 @@ class LocalStorageTest:
         await self.list_files(folder_name)
         
         print("\n5. Downloading test file...")
-        content = await self.download_test_file(file_path)
+        await self.download_test_file(file_path)
         
         print("\n6. Deleting test file...")
         await self.delete_test_file(file_path)

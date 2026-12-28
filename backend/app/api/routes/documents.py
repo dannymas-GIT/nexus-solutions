@@ -5,7 +5,7 @@ import mimetypes
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -51,7 +51,7 @@ async def list_templates(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.exception(f"Failed to list templates: {e}")
+        logger.exception("Failed to list templates")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -69,7 +69,7 @@ async def get_template_schema(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.exception(f"Failed to get template schema: {e}")
+        logger.exception("Failed to get template schema")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -87,7 +87,7 @@ async def get_template_info(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.exception(f"Failed to get template info: {e}")
+        logger.exception("Failed to get template info")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -95,12 +95,12 @@ async def get_template_info(
 async def generate_document(
     template_name: str = Query(..., description="Name of the template to use"),
     document_type: str = Query(..., description="Document type (docx, pptx, pdf)"),
-    storage_path: Optional[str] = Query(
+    storage_path: str | None = Query(
         None, description="Path where to store the document in storage (requires admin API key)"
     ),
-    data: Dict[str, Any] = Body(..., description="Data to populate the template with"),
-    x_admin_api_key: Optional[str] = Header(None, alias="X-Admin-Api-Key"),
-    authorization: Optional[str] = Header(None, alias="Authorization"),
+    data: dict[str, Any] = Body(..., description="Data to populate the template with"),
+    x_admin_api_key: str | None = Header(None, alias="X-Admin-Api-Key"),
+    authorization: str | None = Header(None, alias="Authorization"),
 ):
     """Generate a document from a template and data; streams bytes directly or uploads when authorized."""
     if storage_path:
@@ -147,17 +147,17 @@ async def generate_document(
     except HTTPException:
         raise
     except FileNotFoundError as e:
-        logger.exception(f"File not found: {e}")
+        logger.exception("File not found")
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:
-        logger.exception(f"Invalid value: {e}")
+        logger.exception("Invalid value")
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.exception(f"Failed to generate document: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        logger.exception("Failed to generate document")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
-def get_frontend_file_type(extension: str) -> Optional[str]:
+def get_frontend_file_type(extension: str) -> str | None:
     ext = extension.lower()
     if ext == ".md":
         return "markdown"
@@ -174,8 +174,8 @@ def get_frontend_file_type(extension: str) -> Optional[str]:
     return None
 
 
-def build_file_tree(dir_path: Path, allowed_root: Path, workspace_root: Path) -> List[Dict[str, Any]]:
-    tree: List[Dict[str, Any]] = []
+def build_file_tree(dir_path: Path, allowed_root: Path, workspace_root: Path) -> list[dict[str, Any]]:
+    tree: list[dict[str, Any]] = []
     try:
         for item in sorted(dir_path.iterdir()):
             resolved = item.resolve()
@@ -217,7 +217,7 @@ def build_file_tree(dir_path: Path, allowed_root: Path, workspace_root: Path) ->
 async def get_file_tree():
     """Get the file and folder structure for allowed directories (marketing, presentations)."""
     workspace_root = _workspace_root()
-    full_tree: List[Dict[str, Any]] = []
+    full_tree: list[dict[str, Any]] = []
     try:
         for dir_name in ALLOWED_DIRS:
             start_path = (workspace_root / dir_name).resolve()
@@ -236,8 +236,8 @@ async def get_file_tree():
                 logger.warning(f"Allowed directory not found: {start_path}")
 
         return JSONResponse(content=full_tree)
-    except Exception as e:
-        logger.exception(f"Error building file tree: {e}")
+    except Exception:
+        logger.exception("Error building file tree")
         raise HTTPException(status_code=500, detail="Internal server error while building file tree")
 
 
@@ -269,6 +269,6 @@ async def get_file_content(file_path: str):
         raise HTTPException(status_code=415, detail=f"Unsupported file type: {full_path.suffix}")
     except HTTPException:
         raise
-    except Exception as e:
-        logger.exception(f"Error processing file request for {file_path}: {e}")
+    except Exception:
+        logger.exception("Error processing file request for %s", file_path)
         raise HTTPException(status_code=500, detail="Internal server error while retrieving file")

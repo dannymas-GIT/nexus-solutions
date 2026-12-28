@@ -1,8 +1,8 @@
 import asyncio
+import logging
 import sys
-import os
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 # Add the backend directory to the Python path
 sys.path.insert(0, str(Path(__file__).parent / "backend"))
@@ -10,6 +10,9 @@ sys.path.insert(0, str(Path(__file__).parent / "backend"))
 from app.services.document import get_document_service
 from app.services.storage import get_storage_service
 from app.services.storage.onedrive import OneDriveStorageService
+
+logger = logging.getLogger(__name__)
+
 
 async def generate_nexus_pdf():
     """Generate a PDF document for the Nexus Solutions business concept."""
@@ -66,7 +69,7 @@ async def generate_nexus_pdf():
     # Define output path for the PDF
     output_path = "output/nexus_solutions_overview.pdf"
     
-    print(f"Generating Nexus solutions PDF...")
+    print("Generating Nexus solutions PDF...")
     try:
         # Generate the document
         result = await document_service.generate_document(
@@ -81,7 +84,7 @@ async def generate_nexus_pdf():
         
         print(f"Uploading to OneDrive at path: {onedrive_path}")
         file_url = await storage_service.upload_file(result, onedrive_path)
-        print(f"PDF uploaded successfully!")
+        print("PDF uploaded successfully!")
         print(f"Access URL: {file_url}")
         
         return file_url
@@ -89,6 +92,7 @@ async def generate_nexus_pdf():
         print(f"Error generating PDF: {e}")
         import traceback
         traceback.print_exc()
+        logger.exception("Error generating PDF")
         return None
 
 if __name__ == "__main__":

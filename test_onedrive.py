@@ -3,19 +3,16 @@
 Standalone test script for OneDrive integration.
 This script tests file operations without requiring FastAPI or other dependencies.
 """
-import os
-import json
-import requests
-import logging
-from datetime import datetime, timedelta
-from pathlib import Path
 import base64
+import logging
+import os
 import tempfile
-import mimetypes
+from datetime import datetime, timedelta
 
-from cryptography.hazmat.primitives import serialization, hashes
-from cryptography.hazmat.primitives.serialization import pkcs12
 import jwt
+import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.serialization import pkcs12
 
 # Configure logging
 logging.basicConfig(
@@ -117,7 +114,7 @@ class OneDriveTest:
             return self._access_token
         else:
             logger.error(f"Failed to get access token: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to get access token: {response.status_code} - {response.text}")
+            raise RuntimeError(f"Failed to get access token: {response.status_code} - {response.text}")
     
     def _get_headers(self, token, content_type="application/json"):
         """Get the headers for a request."""
@@ -135,17 +132,17 @@ class OneDriveTest:
         token = self.get_access_token()
         
         # Get the drives for the site
-        url = f"https://graph.microsoft.com/v1.0/sites/root/drives"
+        url = "https://graph.microsoft.com/v1.0/sites/root/drives"
         response = requests.get(url, headers=self._get_headers(token))
         
         if response.status_code != 200:
             logger.error(f"Failed to get drives: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to get drives: {response.status_code} - {response.text}")
+            raise RuntimeError(f"Failed to get drives: {response.status_code} - {response.text}")
         
         drives = response.json().get("value", [])
         if not drives:
             logger.error("No drives found")
-            raise Exception("No drives found")
+            raise RuntimeError("No drives found")
         
         print(f"Found {len(drives)} drives:")
         for drive in drives:
@@ -182,7 +179,7 @@ class OneDriveTest:
         
         if response.status_code not in [201, 200]:
             logger.error(f"Failed to create root folder: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to create root folder: {response.status_code} - {response.text}")
+            raise RuntimeError(f"Failed to create root folder: {response.status_code} - {response.text}")
         
         folder_id = response.json()["id"]
         print(f"Root folder created successfully (ID: {folder_id})")
@@ -201,7 +198,7 @@ class OneDriveTest:
         
         if response.status_code != 200:
             logger.error(f"Failed to list files: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to list files: {response.status_code} - {response.text}")
+            raise RuntimeError(f"Failed to list files: {response.status_code} - {response.text}")
         
         files = response.json().get("value", [])
         
@@ -236,12 +233,12 @@ class OneDriveTest:
         
         if response.status_code not in [200, 201]:
             logger.error(f"Failed to upload file: {response.status_code} - {response.text}")
-            raise Exception(f"Failed to upload file: {response.status_code} - {response.text}")
+            raise RuntimeError(f"Failed to upload file: {response.status_code} - {response.text}")
         
         file_data = response.json()
         file_url = file_data.get("webUrl", "")
         
-        print(f"File uploaded successfully!")
+        print("File uploaded successfully!")
         print(f"File URL: {file_url}")
         
         return filename, file_url
@@ -253,21 +250,21 @@ class OneDriveTest:
         print("=" * 80)
         
         print("\n1. Getting access token...")
-        token = self.get_access_token()
-        print(f"Access token obtained successfully!")
+        self.get_access_token()
+        print("Access token obtained successfully!")
         
         print("\n2. Getting root drive...")
         drive_id = self.get_root_drive()
         print(f"Root drive ID: {drive_id}")
         
         print("\n3. Ensuring root folder exists...")
-        folder_id = self.ensure_root_folder_exists()
+        self.ensure_root_folder_exists()
         
         print("\n4. Listing files in root folder...")
         self.list_files()
         
         print("\n5. Creating test file...")
-        filename, file_url = self.create_test_file()
+        _filename, _file_url = self.create_test_file()
         
         print("\n6. Listing files again to verify...")
         self.list_files()

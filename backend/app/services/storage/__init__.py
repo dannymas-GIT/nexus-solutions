@@ -1,9 +1,8 @@
-from typing import Optional
 from ...core.config import settings
 from .base import StorageService
 from .local import LocalStorageService
 
-_storage_service: Optional[StorageService] = None
+_storage_service: StorageService | None = None
 
 
 def get_storage_service() -> StorageService:

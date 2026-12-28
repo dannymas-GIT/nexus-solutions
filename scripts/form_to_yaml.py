@@ -3,19 +3,21 @@
 Script to convert entrepreneur information form data to YAML configuration file.
 This would be used to process the Word document form submission.
 """
-import yaml
+import argparse
 import datetime
 import os
-import argparse
-from typing import Dict, Any, List, Optional
+from typing import Any
+
+import yaml
+
 
 class EntrepreneurFormProcessor:
-    def __init__(self, data: Dict[str, Any]):
+    def __init__(self, data: dict[str, Any]):
         """Initialize with form data."""
         self.data = data
         self.config = {}
     
-    def process(self) -> Dict[str, Any]:
+    def process(self) -> dict[str, Any]:
         """Process the form data into a structured configuration."""
         # Basic information
         self.config["idea_id"] = self._generate_idea_id()
@@ -127,7 +129,7 @@ class EntrepreneurFormProcessor:
         timestamp = datetime.datetime.now().strftime("%Y%m%d")
         return f"{base_name}_{timestamp}"
     
-    def _process_founders(self) -> List[Dict[str, Any]]:
+    def _process_founders(self) -> list[dict[str, Any]]:
         """Process founder information."""
         founders = []
         
@@ -147,7 +149,7 @@ class EntrepreneurFormProcessor:
         
         return founders
     
-    def _process_competitors(self) -> List[Dict[str, str]]:
+    def _process_competitors(self) -> list[dict[str, str]]:
         """Process competitor information."""
         competitors = []
         
@@ -161,7 +163,7 @@ class EntrepreneurFormProcessor:
         
         return competitors
     
-    def _process_offering(self) -> Dict[str, List[Dict[str, Any]]]:
+    def _process_offering(self) -> dict[str, list[dict[str, Any]]]:
         """Process product/service offerings."""
         # In a real implementation, we'd iterate through multiple products
         # For simplicity, we'll just use the first product information
